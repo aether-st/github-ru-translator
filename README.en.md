@@ -33,21 +33,16 @@ issues, pull requests and comments into Russian using a built-in dictionary:
 
 ## Quick start
 
-**Firefox**
+**1. Grab a ready build** from [Releases](https://github.com/aether-st/github-ru-translator/releases/latest):
+`firefox.zip` or `chrome.zip`. Prefer building yourself? Run `bash tools/pack.sh`.
 
-```bash
-bash tools/pack.sh
-```
+**2. Install the extension.**
 
-`about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** →
-`dist/firefox/manifest.json`
+| Firefox | Chrome / Edge |
+|---|---|
+| `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → `dist/firefox/manifest.json` or the downloaded `firefox.zip` | `chrome://extensions` → **Developer mode** → **Load unpacked** → project root or unpacked `chrome.zip` |
 
-**Chrome / Edge**
-
-`chrome://extensions` → enable **Developer mode** → **Load unpacked** → pick the
-project root (or `dist/chrome`).
-
-Then open any GitHub repository and press the **RU** button in the corner of a
+**3. Open any GitHub repository** and press the **RU** button in the corner of a
 text block.
 
 > **Firefox:** after loading, open `about:addons` → **Permissions** and grant

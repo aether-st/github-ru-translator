@@ -34,22 +34,17 @@ pull request'ы и комментарии на русский язык встр�
 
 ## ⚡ Быстрый старт
 
-**Firefox**
+**1. Возьмите готовую сборку** из [Releases](https://github.com/aether-st/github-ru-translator/releases/latest):
+`firefox.zip` или `chrome.zip`. Хотите собрать сами — `bash tools/pack.sh`.
 
-```bash
-bash tools/pack.sh
-```
+**2. Установите расширение.**
 
-`about:debugging#/runtime/this-firefox` → **Загрузить временное дополнение** →
-`dist/firefox/manifest.json`
+| Firefox | Chrome / Edge |
+|---|---|
+| `about:debugging#/runtime/this-firefox` → **Загрузить временное дополнение** → `dist/firefox/manifest.json` или скачанный `firefox.zip` | `chrome://extensions` → **Режим разработчика** → **Загрузить распакованное расширение** → корень проекта или распакованный `chrome.zip` |
 
-**Chrome / Edge**
-
-`chrome://extensions` → включить **Режим разработчика** → **Загрузить
-распакованное расширение** → выбрать корень проекта (или `dist/chrome`).
-
-После установки откройте любой репозиторий на GitHub и нажмите кнопку **RU**
-в правом верхнем углу блока текста.
+**3. Откройте любой репозиторий на GitHub** и нажмите кнопку **RU** в правом
+верхнем углу блока текста.
 
 > **Firefox:** после загрузки зайдите в `about:addons` → **Разрешения** и выдайте
 > доступ к `github.com` — в Firefox MV3 доступ к сайтам выдаёт пользователь.
