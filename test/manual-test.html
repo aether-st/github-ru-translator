@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<!--
+  test/manual-test.html
+  ---------------------------------------------------------------------------
+  Ручной/автоматический E2E-тест БЕЗ установки расширения: страница подменяет
+  chrome.runtime/chrome.storage заглушкой, подключает НАСТОЯЩИЕ shared/glossary.js,
+  shared/engines.js и content.js и проверяет разметку Markdown на GitHub-подобном
+  HTML. Движок перевода — оффлайн-словарь (сеть не нужна).
+
+  Запуск:  python3 -m http.server 8777   (из корня проекта)
+           открыть http://127.0.0.1:8777/test/manual-test.html
+  Результат: window.__ghruvTestReport + таблица на странице.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>GH RU Translator — E2E тест</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      body { font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f6f8fa; }
+      .layout { display: flex; gap: 16px; align-items: flex-start; }
+      .markdown-body { flex: 1; padding: 20px 24px; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; }
+      .report { width: 420px; padding: 12px; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; font-size: 12px; }
+      .report table { width: 100%; border-collapse: collapse; }
+      .report td { padding: 3px 4px; border-bottom: 1px solid #eaeef2; vertical-align: top; }
+      .ok { color: #1a7f37; font-weight: 600; }
+      .bad { color: #cf222e; font-weight: 600; }
+      pre { background: #f6f8fa; padding: 8px; border-radius: 6px; overflow: auto; }
+    </style>
+  </head>
+  <body>
+    <h2>E2E: content.js на GitHub-подобной разметке</h2>
+    <div class="layout">
+      <!-- ================== имитация контента GitHub ================== -->
+      <article class="markdown-body" id="readme">
+        <h1>Getting started</h1>
+        <p>
+          Use the <code>npm install</code> command to install the
+          <strong>dependencies</strong>, then run the tests with
+          <a href="https://example.com"><code>npm test</code></a>.
+        </p>
+        <ul>
+          <li>First step: clone the repository.</li>
+          <li>Second step: create a new branch.</li>
+        </ul>
+        <blockquote>
+          <p>Note: this is a breaking change for the API.</p>
+        </blockquote>
+        <table>
+          <thead>
+            <tr><th>Option</th><th>Description</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>--verbose</td><td>Enable detailed logging output.</td></tr>
+          </tbody>
+        </table>
+        <pre><code>const untouched = "code must stay as is";</code></pre>
+        <p>Known issues are listed in the README.</p>
+      </article>
+
+      <div class="report">
+        <div class="ghruv-row" style="margin-bottom:8px">
+          <button class="ghruv-button ghruv-primary" id="run">Перевести страницу</button>
+          <button class="ghruv-button" id="report">Только отчёт</button>
+        </div>
+        <div id="results">Тест ещё не запускался…</div>
+      </div>
+    </div>
+
+    <!-- ================== 1. Заглушка chrome.* API ================== -->
+    <script>
+      window.__ghruvMock = {
+        settings: {
+          enabled: true,
+          autoTranslate: false,
+          engine: 'offline',
+          sourceLang: 'en',
+          targetLang: 'ru',
+          showBlockButtons: true,
+          showSelectionButton: true,
+          highlight: true,
+          cacheEnabled: true,
+          maxCharsPerRequest: 6000,
+          glossary: []
+        },
+        calls: []
+      };
+
+      window.chrome = {
+        runtime: {
+          lastError: null,
+          sendMessage: function (message, callback) {
+            window.__ghruvMock.calls.push(message && message.type);
+            Promise.resolve()
+              .then(function () { return window.__mockBackground(message); })
+              .then(
+                function (response) { callback(response); },
+                function (error) { callback({ ok: false, error: String((error && error.message) || error) }); }
+              );
+          },
+          onMessage: {
+            listeners: [],
+            addListener: function (fn) { window.chrome.runtime.onMessage.listeners.push(fn); }
+          },
+          getURL: function (p) { return p; }
+        },
+        storage: {
+          local: { get: function (k, cb) { cb({}); }, set: function (v, cb) { if (cb) cb(); } },
+          sync: { get: function (k, cb) { cb({}); }, set: function (v, cb) { if (cb) cb(); } },
+          onChanged: { addListener: function () {} }
+        },
+        scripting: {}
+      };
+
+      /** Отправляет команду в content.js так же, как это сделал бы background. */
+      window.chrome.runtime.__trigger = function (message) {
+        return new Promise(function (resolve) {
+          var responded = false;
+          var sendResponse = function (response) {
+            if (!responded) { responded = true; resolve(response); }
+          };
+          var listeners = window.chrome.runtime.onMessage.listeners;
+          for (var i = 0; i < listeners.length; i++) {
+            try { listeners[i](message, {}, sendResponse); } catch (e) { /* игнорируем */ }
+          }
+          setTimeout(function () { sendResponse(null); }, 20000);
+        });
+      };
+
+      /** Мини-«background»: словарь → оффлайн-движок → возврат терминов. */
+      window.__mockBackground = async function (message) {
+        if (!message) return { ok: false, error: 'пустое сообщение' };
+
+        if (message.type === 'ghruv:settings:get') {
+          var settings = Object.assign({}, window.__ghruvMock.settings);
+          settings.glossary = GHRU.Glossary.DEFAULT_GLOSSARY.slice();
+          return { ok: true, settings: settings, defaults: settings };
+        }
+        if (message.type === 'ghruv:glossary:get') {
+          return { ok: true, glossary: GHRU.Glossary.DEFAULT_GLOSSARY.slice() };
+        }
+        if (message.type === 'ghruv:translate') {
+          var compiled = GHRU.Glossary.compile(GHRU.Glossary.DEFAULT_GLOSSARY);
+          var prepared = (message.texts || []).map(function (text) { return compiled.protect(text); });
+          var translated = await GHRU.Engines.offline.translate(prepared.map(function (p) { return p.text; }));
+          return {
+            ok: true,
+            engine: 'offline',
+            cached: 0,
+            translations: translated.map(function (text, i) {
+              return compiled.restore(text, prepared[i].tokens);
+            })
+          };
+        }
+        if (message.type === 'ghruv:engine:probe') {
+          return { ok: true, engines: [] };
+        }
+        return { ok: false, error: 'неизвестный тип: ' + message.type };
+      };
+    </script>
+
+    <!-- ================== 2. Сам тестируемый код ================== -->
+    <script src="../shared/glossary.js"></script>
+    <script src="../shared/engines.js"></script>
+    <script src="../content.js"></script>
+
+    <!-- ================== 3. Проверки ================== -->
+    <script>
+      (function () {
+        'use strict';
+
+        var checks = [];
+        function add(name, ok, detail) {
+          checks.push({ name: name, ok: !!ok, detail: detail == null ? '' : String(detail) });
+        }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        function waitFor(predicate, timeout) {
+          var started = Date.now();
+          return new Promise(function (resolve) {
+            (function tick() {
+              var value;
+              try { value = predicate(); } catch (e) { value = false; }
+              if (value) return resolve(true);
+              if (Date.now() - started > (timeout || 8000)) return resolve(false);
+              setTimeout(tick, 100);
+            })();
+          });
+        }
+        function displayOf(selector) {
+          var el = document.querySelector(selector);
+          return el ? getComputedStyle(el).display : '(нет элемента)';
+        }
+
+        function render() {
+          var failed = checks.filter(function (c) { return !c.ok; });
+          var html = '<b>Проверок: ' + checks.length + ', провалено: ' + failed.length + '</b><table>';
+          checks.forEach(function (c) {
+            html += '<tr><td class="' + (c.ok ? 'ok' : 'bad') + '">' + (c.ok ? '✔' : '✘') + '</td><td>' +
+              c.name + (c.detail ? '<br><span style="color:#57606a">' + c.detail + '</span>' : '') + '</td></tr>';
+          });
+          html += '</table>';
+          document.getElementById('results').innerHTML = html;
+          window.__ghruvTestReport = {
+            checks: checks,
+            passed: checks.length - failed.length,
+            failed: failed.length,
+            failedNames: failed.map(function (c) { return c.name; })
+          };
+        }
+
+        async function run() {
+          checks.length = 0;
+
+          var before = {
+            paragraphs: document.querySelectorAll('#readme p').length,
+            listItems: document.querySelectorAll('#readme li').length,
+            code: document.querySelector('#readme pre code').textContent
+          };
+
+          var response = await window.chrome.runtime.__trigger({
+            type: 'ghruv:content:command',
+            action: 'translate-page',
+            scope: 'all'
+          });
+
+          await waitFor(function () { return document.querySelectorAll('.ghruv-dst').length >= 8; }, 15000);
+          await sleep(400);
+
+          /* --- базовая работоспособность --- */
+          add('команда translate-page вернула результат', response && response.ok, JSON.stringify(response && response.translated));
+          var dstCount = document.querySelectorAll('.ghruv-dst').length;
+          add('перевод появился на странице (.ghruv-dst)', dstCount >= 8, 'span.ghruv-dst: ' + dstCount);
+
+          /* --- структура Markdown сохранена --- */
+          add('число абзацев не изменилось', document.querySelectorAll('#readme p').length === before.paragraphs);
+          add('число пунктов списка не изменилось', document.querySelectorAll('#readme li').length === before.listItems);
+          add('инлайн-код <code> остался на месте', !!document.querySelector('#readme p code'));
+          add('текст инлайн-кода не переведён',
+            document.querySelector('#readme p code') && document.querySelector('#readme p code').textContent === 'npm install',
+            document.querySelector('#readme p code') && document.querySelector('#readme p code').textContent);
+          add('жирный текст <strong> сохранён', !!document.querySelector('#readme p strong'));
+          add('ссылка <a> сохранена', !!document.querySelector('#readme p a'));
+          add('блок <pre><code> не тронут',
+            document.querySelector('#readme pre code').textContent === before.code,
+            document.querySelector('#readme pre code').textContent);
+
+          /* --- сам перевод --- */
+          var heading = document.querySelector('#readme h1 .ghruv-dst');
+          add('заголовок переведён', heading && /Начало работы/i.test(heading.textContent), heading && heading.textContent);
+
+          var item = document.querySelector('#readme li .ghruv-dst');
+          add('пункт списка переведён', item && /репозиторий/i.test(item.textContent), item && item.textContent);
+
+          var cell = document.querySelector('#readme tbody tr td:nth-child(2) .ghruv-dst');
+          add('ячейка таблицы переведена', cell && /журнал|логирование|подробн/i.test(cell.textContent), cell && cell.textContent);
+          var firstCell = document.querySelector('#readme tbody tr td:nth-child(1) .ghruv-dst');
+          add('флаг --verbose не «переведён» (нет букв для перевода)',
+            firstCell && firstCell.textContent === '--verbose', firstCell && firstCell.textContent);
+
+          var quote = document.querySelector('#readme blockquote p .ghruv-dst');
+          add('цитата переведена', quote && /ломающее изменение/i.test(quote.textContent), quote && quote.textContent);
+
+          var apiText = document.querySelector('#readme blockquote .ghruv-dst');
+          add('термин API из словаря не переведён', apiText && apiText.textContent.indexOf('API') !== -1, apiText && apiText.textContent);
+
+          /* --- переключение оригинал/перевод --- */
+          add('оригинал скрыт, пока показан перевод', displayOf('.ghruv-src') === 'none', displayOf('.ghruv-src'));
+
+          var button = document.querySelector('#readme .ghruv-blockbtn');
+          add('кнопка RU у блока создана', !!button, button && button.textContent);
+          add('кнопка показывает EN после перевода', button && button.textContent === 'EN', button && button.textContent);
+
+          if (button) button.click();
+          await sleep(150);
+          add('клик по кнопке показал оригинал (режим src)',
+            document.querySelector('#readme').getAttribute('data-ghruv-mode') === 'src',
+            document.querySelector('#readme').getAttribute('data-ghruv-mode'));
+          add('оригинал снова виден', displayOf('#readme .ghruv-src') !== 'none', displayOf('#readme .ghruv-src'));
+          add('перевод скрыт', displayOf('#readme .ghruv-dst') === 'none', displayOf('#readme .ghruv-dst'));
+          add('оригинальный текст абзаца сохранён без потерь',
+            document.querySelector('#readme p .ghruv-src').textContent.indexOf('Use the') !== -1,
+            document.querySelector('#readme p .ghruv-src').textContent);
+          add('оригинальный заголовок сохранён без потерь',
+            document.querySelector('#readme h1 .ghruv-src').textContent === 'Getting started',
+            document.querySelector('#readme h1 .ghruv-src').textContent);
+
+          if (button) button.click();
+          await sleep(150);
+          add('повторный клик вернул перевод',
+            document.querySelector('#readme').getAttribute('data-ghruv-mode') === 'dst');
+
+          /* --- глобальный режим --- */
+          await window.chrome.runtime.__trigger({ type: 'ghruv:content:command', action: 'toggle-global' });
+          await sleep(100);
+          add('глобальный режим «оригинал» работает',
+            document.documentElement.classList.contains('ghruv-show-src') && displayOf('#readme .ghruv-dst') === 'none');
+          await window.chrome.runtime.__trigger({ type: 'ghruv:content:command', action: 'toggle-global' });
+          await sleep(100);
+          add('глобальный режим снят', !document.documentElement.classList.contains('ghruv-show-src'));
+
+          /* --- откат --- */
+          await window.chrome.runtime.__trigger({ type: 'ghruv:content:command', action: 'restore' });
+          await sleep(200);
+          add('откат удалил переводы', document.querySelectorAll('.ghruv-dst').length === 0,
+            'span.ghruv-dst: ' + document.querySelectorAll('.ghruv-dst').length);
+          add('откат восстановил исходный текст',
+            document.querySelector('#readme h1').textContent.trim() === 'Getting started',
+            document.querySelector('#readme h1').textContent.trim());
+          add('после отката нет пустых span.ghruv-src', document.querySelectorAll('.ghruv-src').length === 0);
+
+          render();
+        }
+
+        document.getElementById('run').addEventListener('click', function () {
+          document.getElementById('results').textContent = 'Выполняется…';
+          run().catch(function (error) {
+            add('тест упал с исключением', false, String((error && error.stack) || error));
+            render();
+          });
+        });
+        document.getElementById('report').addEventListener('click', render);
+
+        // Автозапуск: удобно для headless-проверки.
+        window.addEventListener('load', function () {
+          setTimeout(function () {
+            document.getElementById('results').textContent = 'Выполняется…';
+            run().catch(function (error) {
+              add('тест упал с исключением', false, String((error && error.stack) || error));
+              render();
+            });
+          }, 200);
+        });
+      })();
+    </script>
+  </body>
+</html>

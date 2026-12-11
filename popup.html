@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<!--
+  popup.html — окно настроек расширения.
+  Движок перевода один — локальный словарь. Опций Ollama/LibreTranslate и
+  встроенного ML-переводчика здесь нет: они удалены из проекта.
+
+  Никаких инлайновых скриптов: политика безопасности Manifest V3 это запрещает.
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>GitHub RU Translator</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="ghruv-popup">
+    <header class="ghruv-popup-head">
+      <span class="ghruv-logo">RU</span>
+      <div>
+        <div class="ghruv-popup-title">GitHub RU Translator</div>
+        <div class="ghruv-popup-sub">Локальный словарь · без сети · работает в Firefox</div>
+      </div>
+    </header>
+
+    <nav class="ghruv-tabs" role="tablist">
+      <button class="ghruv-tab" role="tab" data-tab="main" aria-selected="true">Перевод</button>
+      <button class="ghruv-tab" role="tab" data-tab="engines" aria-selected="false">Движок</button>
+      <button class="ghruv-tab" role="tab" data-tab="glossary" aria-selected="false">Словарь</button>
+      <button class="ghruv-tab" role="tab" data-tab="about" aria-selected="false">Справка</button>
+    </nav>
+
+    <!-- ================= Вкладка «Перевод» ================= -->
+    <section class="ghruv-panel ghruv-active" data-panel="main">
+      <div class="ghruv-field">
+        <label for="enabled">
+          Расширение включено
+          <span class="ghruv-hint">Выключение убирает перевод со страницы</span>
+        </label>
+        <input type="checkbox" id="enabled" />
+      </div>
+
+      <div class="ghruv-field">
+        <label for="autoTranslate">
+          Переводить страницу автоматически
+          <span class="ghruv-hint">Сразу при открытии README / issue / PR</span>
+        </label>
+        <input type="checkbox" id="autoTranslate" />
+      </div>
+
+      <div class="ghruv-field">
+        <label for="engine">
+          Движок перевода
+          <span class="ghruv-hint" id="engineHint">Локальный словарь: мгновенно, без сети и моделей</span>
+        </label>
+        <select id="engine"></select>
+      </div>
+
+      <div class="ghruv-field">
+        <label for="targetLang">Язык перевода</label>
+        <select id="targetLang">
+          <option value="ru">Русский</option>
+          <option value="uk">Украинский</option>
+          <option value="en">Английский</option>
+          <option value="de">Немецкий</option>
+          <option value="fr">Французский</option>
+          <option value="es">Испанский</option>
+        </select>
+      </div>
+
+      <div class="ghruv-field">
+        <label for="showBlockButtons">
+          Кнопка «RU» у каждого блока
+          <span class="ghruv-hint">Появляется в правом верхнем углу блока при наведении</span>
+        </label>
+        <input type="checkbox" id="showBlockButtons" />
+      </div>
+
+      <div class="ghruv-field">
+        <label for="showSelectionButton">Кнопка при выделении текста</label>
+        <input type="checkbox" id="showSelectionButton" />
+      </div>
+
+      <div class="ghruv-field">
+        <label for="highlight">Подсвечивать переведённый текст</label>
+        <input type="checkbox" id="highlight" />
+      </div>
+
+      <div class="ghruv-field">
+        <label for="cacheEnabled">
+          Кэшировать переводы
+          <span class="ghruv-hint">Повторные тексты берутся из кэша мгновенно</span>
+        </label>
+        <input type="checkbox" id="cacheEnabled" />
+      </div>
+
+      <div class="ghruv-row">
+        <button class="ghruv-button" id="clearCache">Очистить кэш</button>
+        <span class="ghruv-status" id="cacheInfo"></span>
+      </div>
+    </section>
+
+    <!-- ================= Вкладка «Движок» ================= -->
+    <section class="ghruv-panel" data-panel="engines">
+      <p class="ghruv-help" id="engineSummary">
+        Перевод выполняет встроенный словарь терминов: ни сети, ни моделей, ни
+        разрешений. Незнакомые слова остаются как в оригинале — ошибок перевода
+        не бывает по построению.
+      </p>
+
+      <p class="ghruv-help" id="fxNote" hidden>
+        <b>Firefox:</b> доступен только словарь. Встроенный ML-переводчик и
+        offscreen-документы в Firefox не поддерживаются, а Ollama/LibreTranslate
+        отключены из-за производительности.
+      </p>
+
+      <div class="ghruv-row">
+        <button class="ghruv-button ghruv-primary" id="probeAll">Проверить движок</button>
+      </div>
+      <div class="ghruv-engines-status" id="probeResults"></div>
+    </section>
+
+    <!-- ================= Вкладка «Словарь» ================= -->
+    <section class="ghruv-panel" data-panel="glossary">
+      <p class="ghruv-help">
+        Одна запись на строку:<br />
+        <code>термин !</code> — не переводить (вернуть как в оригинале);<br />
+        <code>термин = перевод</code> — вернуть строго указанный перевод.<br />
+        Строки, начинающиеся с <code>#</code>, — комментарии. Термины защищаются
+        плейсхолдерами до перевода, поэтому словарь не «портит» имена и API.
+      </p>
+      <textarea id="glossaryText" class="ghruv-glossary-text" spellcheck="false"></textarea>
+      <div class="ghruv-row">
+        <button class="ghruv-button ghruv-primary" id="saveGlossary">Сохранить</button>
+        <button class="ghruv-button" id="resetGlossary">Сбросить</button>
+        <button class="ghruv-button" id="copyGlossary">Экспорт</button>
+        <button class="ghruv-button" id="importGlossary">Импорт</button>
+        <span class="ghruv-status" id="glossaryCount"></span>
+      </div>
+    </section>
+
+    <!-- ================= Вкладка «Справка» ================= -->
+    <section class="ghruv-panel" data-panel="about">
+      <p class="ghruv-help">
+        <b>Что переводится:</b> README, тело issue и pull request, комментарии,
+        описания релизов и коммитов, превью Markdown.
+      </p>
+      <p class="ghruv-help">
+        <b>Как переводить:</b> кнопка <code>RU</code> у блока, кнопка <code>RU</code>
+        при выделении текста, пункт контекстного меню, кнопки ниже или горячие клавиши:
+      </p>
+      <div class="ghruv-help">
+        <ul>
+          <li><code>Alt+Shift+R</code> — перевести видимые блоки</li>
+          <li><code>Alt+Shift+T</code> — показать оригинал / перевод</li>
+        </ul>
+      </div>
+      <p class="ghruv-help">
+        <b>Форматирование:</b> разметка Markdown не меняется — переводятся только
+        текстовые узлы, а код, ссылки, списки, таблицы и картинки остаются на месте.
+      </p>
+      <p class="ghruv-help">
+        <b>Скорость:</b> словарь отвечает за миллисекунды и не нагружает процессор.
+        Если слово не найдено — оно остаётся английским, а не превращается в ошибку.
+      </p>
+      <p class="ghruv-help">
+        <b>Приватность:</b> сеть не используется вообще. Настройки хранятся в
+        chrome.storage, словарь — локально.
+      </p>
+    </section>
+
+    <!-- ================= Нижняя панель действий ================= -->
+    <footer class="ghruv-popup-footer">
+      <div class="ghruv-status" id="status"></div>
+      <div class="ghruv-row">
+        <button class="ghruv-button ghruv-primary" id="btnTranslatePage">Перевести страницу</button>
+        <button class="ghruv-button" id="btnTranslateAll">Всё на странице</button>
+        <button class="ghruv-button" id="btnToggleOriginal">Оригинал / Перевод</button>
+        <button class="ghruv-button" id="btnRestore">Откатить</button>
+      </div>
+    </footer>
+
+    <script src="shared/glossary.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

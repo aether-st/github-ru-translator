@@ -1,0 +1,57 @@
+# CI: полный набор проверок и сборка архивов для обоих браузеров.
+name: Тесты
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Проверки (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22]
+    steps:
+      - name: Клонировать репозиторий
+        uses: actions/checkout@v4
+
+      - name: Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Зависимости для тестов
+        run: npm install --no-audit --no-fund
+
+      - name: Логика словаря и движка
+        run: npm run test:unit
+
+      - name: Окружение Firefox
+        run: npm run test:firefox
+
+      - name: Структура, манифесты, приватность
+        run: npm run test:structure
+
+      - name: E2E в headless-DOM
+        run: npm run test:e2e
+
+      - name: Сборка расширений
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq zip
+          bash tools/pack.sh
+
+      - name: Артефакты сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: extension-builds
+          path: |
+            dist/chrome.zip
+            dist/firefox.zip
+          if-no-files-found: error
+          retention-days: 30

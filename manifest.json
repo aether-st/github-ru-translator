@@ -1,0 +1,69 @@
+{
+  "manifest_version": 3,
+  "name": "GitHub RU Translator — локальный перевод GitHub",
+  "short_name": "GH RU Translator",
+  "version": "1.0.0",
+  "description": "Переводит README, issues, pull request'ы и комментарии GitHub на русский. Движок один — встроенный локальный словарь: без сети, без моделей, мгновенно.",
+  "minimum_chrome_version": "102",
+
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "activeTab",
+    "scripting"
+  ],
+
+  "host_permissions": [
+    "https://github.com/*",
+    "https://gist.github.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js"
+  },
+
+  "action": {
+    "default_title": "GitHub RU Translator",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+
+  "content_scripts": [
+    {
+      "matches": ["https://github.com/*", "https://gist.github.com/*"],
+      "js": ["shared/glossary.js", "content.js"],
+      "css": ["styles.css"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+
+  "commands": {
+    "toggle-original": {
+      "suggested_key": { "default": "Alt+Shift+T" },
+      "description": "Показать оригинал / перевод"
+    },
+    "translate-page": {
+      "suggested_key": { "default": "Alt+Shift+R" },
+      "description": "Перевести видимые блоки страницы"
+    }
+  },
+
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}

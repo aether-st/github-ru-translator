@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" width="900" height="470" role="img" aria-label="Архитектура GitHub RU Translator">
+  <title>Архитектура GitHub RU Translator: страница → content.js → background.js → локальный словарь</title>
+  <style>
+    .bg      { fill: #ffffff; }
+    .card    { fill: #f6f8fa; stroke: #d0d7de; stroke-width: 1.5; }
+    .card-a  { fill: #ddf4ff; stroke: #54aeff; stroke-width: 1.5; }
+    .card-b  { fill: #fff8c5; stroke: #d4a72c; stroke-width: 1.5; }
+    .card-c  { fill: #dafbe1; stroke: #4ac26b; stroke-width: 1.5; }
+    .t       { font: 600 15px ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #1f2328; }
+    .s       { font: 400 12.5px ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #57606a; }
+    .m       { font: 500 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #1f2328; }
+    .n       { font: 400 12px ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #57606a; }
+    .tiny    { font: 500 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #57606a; }
+    .arrow   { stroke: #57606a; stroke-width: 1.8; fill: none; marker-end: url(#head); }
+    .nosend  { fill: #ffebe9; stroke: #ff8182; stroke-width: 1.5; }
+    .notxt   { font: 600 13px ui-sans-serif, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: #cf222e; }
+    @media (prefers-color-scheme: dark) {
+      .bg     { fill: #0d1117; }
+      .card   { fill: #161b22; stroke: #30363d; }
+      .card-a { fill: #0c2d6b; stroke: #1f6feb; }
+      .card-b { fill: #3a2d00; stroke: #9e6a03; }
+      .card-c { fill: #0f2f1a; stroke: #2ea043; }
+      .t, .m  { fill: #e6edf3; }
+      .s, .n, .tiny { fill: #8b949e; }
+      .arrow  { stroke: #8b949e; }
+      .nosend { fill: #4a1414; stroke: #f85149; }
+      .notxt  { fill: #ff7b72; }
+    }
+  </style>
+
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="900" height="470" rx="12"/>
+
+  <!-- ================= 1. страница ================= -->
+  <rect class="card-a" x="20" y="30" width="240" height="82" rx="10"/>
+  <text class="t" x="38" y="58">Страница GitHub</text>
+  <text class="s" x="38" y="79">README · issue · PR · комментарии</text>
+  <text class="s" x="38" y="97">Markdown уже отрендерен</text>
+
+  <!-- ================= 2. content.js ================= -->
+  <rect class="card" x="20" y="150" width="240" height="150" rx="10"/>
+  <text class="t" x="38" y="178">content.js</text>
+  <text class="s" x="38" y="200">1. находит блоки текста</text>
+  <text class="s" x="38" y="220">2. режет на единицы перевода</text>
+  <text class="s" x="38" y="240">3. инлайн-код → плейсхолдер</text>
+  <text class="s" x="38" y="260">4. рисует пару src / dst</text>
+  <text class="m" x="38" y="284">\uE002N\uE003</text>
+
+  <!-- ================= 3. background.js ================= -->
+  <rect class="card-b" x="330" y="150" width="240" height="150" rx="10"/>
+  <text class="t" x="348" y="178">background.js</text>
+  <text class="s" x="348" y="200">1. термины → плейсхолдер</text>
+  <text class="m" x="348" y="219">\uE000N\uE001</text>
+  <text class="s" x="348" y="241">2. кэш переводов (LRU)</text>
+  <text class="s" x="348" y="261">3. термины на место</text>
+  <text class="s" x="348" y="281">Настройки: chrome.storage</text>
+
+  <!-- ================= 4. engines.js ================= -->
+  <rect class="card-c" x="640" y="150" width="240" height="150" rx="10"/>
+  <text class="t" x="658" y="178">engines.js</text>
+  <text class="s" x="658" y="200">Локальный словарь</text>
+  <text class="s" x="658" y="221">735 слов · 106 фраз</text>
+  <text class="s" x="658" y="243">Фразы → слова; имена</text>
+  <text class="s" x="658" y="261">файлов не трогаются</text>
+  <text class="s" x="658" y="281">Незнакомое слово — как есть</text>
+
+  <!-- ================= стрелки ================= -->
+  <path class="arrow" d="M 140 112 L 140 146"/>
+  <path class="arrow" d="M 260 190 L 326 190"/>
+  <text class="tiny" x="262" y="182">sendMessage</text>
+  <path class="arrow" d="M 570 190 L 636 190"/>
+  <text class="tiny" x="586" y="182">run()</text>
+  <path class="arrow" d="M 330 250 L 264 250"/>
+  <text class="tiny" x="276" y="270">перевод</text>
+  <path class="arrow" d="M 140 300 L 140 332"/>
+
+  <!-- ================= 5. DOM-пара ================= -->
+  <rect class="card" x="20" y="336" width="240" height="60" rx="10"/>
+  <text class="m" x="36" y="360">span.ghruv-src</text>
+  <text class="m" x="36" y="380">span.ghruv-dst</text>
+  <text class="s" x="150" y="380">RU / EN</text>
+
+  <!-- ================= 6. запрет сети ================= -->
+  <rect class="nosend" x="330" y="336" width="240" height="60" rx="10"/>
+  <text class="notxt" x="348" y="362">Сеть не используется</text>
+  <text class="s" x="348" y="382">ни fetch, ни моделей, ни API</text>
+
+  <!-- ================= 7. Firefox ================= -->
+  <rect class="card" x="640" y="336" width="240" height="60" rx="10"/>
+  <text class="t" x="658" y="362">Firefox и Chrome</text>
+  <text class="s" x="658" y="382">движок один и тот же</text>
+
+  <!-- ================= подписи ================= -->
+  <text class="n" x="20" y="424">Переключение оригинала и перевода мгновенное: оба текста остаются в DOM, видимость решает CSS.</text>
+  <text class="n" x="20" y="444">Три уровня плейсхолдеров: \uE000 — термины словаря · \uE002 — границы текста и инлайн-код · \uE004 — имена файлов.</text>
+</svg>

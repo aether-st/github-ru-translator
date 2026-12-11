@@ -1,0 +1,576 @@
+/* ==========================================================================
+ * styles.css
+ * --------------------------------------------------------------------------
+ * Две части:
+ *   1. Стили страницы GitHub — как выглядит перевод, кнопки и поповер.
+ *   2. Стили окна настроек (popup.html).
+ * ======================================================================== */
+
+/* ==========================================================================
+ * 1. Страница GitHub
+ * ======================================================================== */
+
+/* --- переключение «оригинал ↔ перевод» ---------------------------------- */
+/* По умолчанию в переведённом блоке виден перевод, оригинал скрыт. */
+.ghruv-src {
+  display: none;
+}
+.ghruv-dst {
+  display: inline;
+}
+
+/* Блок переключён в режим оригинала. */
+.ghruv-block[data-ghruv-mode='src'] .ghruv-src,
+[data-ghruv-mode='src'] .ghruv-src {
+  display: inline;
+}
+.ghruv-block[data-ghruv-mode='src'] .ghruv-dst,
+[data-ghruv-mode='src'] .ghruv-dst {
+  display: none;
+}
+
+/* Глобальный режим «показать оригинал» (кнопка в popup / Alt+Shift+T). */
+html.ghruv-show-src .ghruv-src {
+  display: inline !important;
+}
+html.ghruv-show-src .ghruv-dst {
+  display: none !important;
+}
+
+/* --- подсветка переведённого текста ------------------------------------- */
+html.ghruv-highlight .ghruv-dst {
+  background-image: linear-gradient(transparent 62%, rgba(31, 111, 235, 0.18) 0);
+  border-radius: 2px;
+}
+@media (prefers-color-scheme: dark) {
+  html.ghruv-highlight .ghruv-dst {
+    background-image: linear-gradient(transparent 62%, rgba(88, 166, 255, 0.22) 0);
+  }
+}
+
+/* --- кнопка блока «RU / EN» --------------------------------------------- */
+.ghruv-blockbtn {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 40;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  letter-spacing: 0.4px;
+  color: #ffffff;
+  background: #1f6feb;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 6px;
+  cursor: pointer;
+  opacity: 0.4;
+  transition: opacity 0.15s ease, transform 0.15s ease, background 0.15s ease;
+  user-select: none;
+  box-sizing: border-box;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+.ghruv-block:hover > .ghruv-blockbtn,
+.ghruv-blockbtn:focus-visible {
+  opacity: 1;
+}
+.ghruv-blockbtn:hover {
+  background: #388bfd;
+  transform: translateY(-1px);
+}
+.ghruv-blockbtn.ghruv-busy {
+  background: #6e7681;
+  cursor: progress;
+}
+.ghruv-blockbtn.ghruv-error {
+  background: #cf222e;
+}
+
+/* --- всплывающая кнопка при выделении ----------------------------------- */
+.ghruv-selbtn {
+  position: fixed;
+  z-index: 2147483000;
+  display: none;
+  width: 34px;
+  height: 26px;
+  font: 700 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #ffffff;
+  background: #1f6feb;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  user-select: none;
+  box-sizing: border-box;
+}
+.ghruv-selbtn.ghruv-visible {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ghruv-selbtn:hover {
+  background: #388bfd;
+}
+
+/* --- поповер с переводом выделенного ------------------------------------ */
+.ghruv-popover {
+  position: fixed;
+  z-index: 2147483001;
+  top: 90px;
+  right: 24px;
+  display: none;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  max-height: 60vh;
+  overflow: hidden;
+  flex-direction: column;
+  color: #1f2328;
+  background: #ffffff;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(31, 35, 40, 0.22);
+  font: 400 14px/1.55 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  box-sizing: border-box;
+}
+.ghruv-popover.ghruv-visible {
+  display: flex;
+}
+.ghruv-popover-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: #f6f8fa;
+  border-bottom: 1px solid rgba(31, 35, 40, 0.1);
+}
+.ghruv-popover-title {
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #57606a;
+}
+.ghruv-popover-engine {
+  flex: 1;
+  font-size: 11px;
+  color: #57606a;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ghruv-popover-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  font-size: 16px;
+  line-height: 1;
+  color: #57606a;
+  background: transparent;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.ghruv-popover-close:hover {
+  background: rgba(31, 35, 40, 0.08);
+}
+.ghruv-popover-body {
+  padding: 10px 12px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+.ghruv-popover-body.ghruv-loading {
+  color: #57606a;
+  font-style: italic;
+}
+.ghruv-popover-body.ghruv-error-text {
+  color: #cf222e;
+}
+.ghruv-popover-foot {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid rgba(31, 35, 40, 0.1);
+  background: #f6f8fa;
+}
+.ghruv-btn {
+  padding: 5px 10px;
+  font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #24292f;
+  background: #f6f8fa;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ghruv-btn:hover {
+  background: #eaeef2;
+}
+
+/* --- тост с сообщением --------------------------------------------------- */
+.ghruv-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 2147483002;
+  transform: translate(-50%, 20px);
+  max-width: 70vw;
+  padding: 8px 14px;
+  font: 500 13px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #ffffff;
+  background: #1f6feb;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  box-sizing: border-box;
+}
+.ghruv-toast.ghruv-toast-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.ghruv-toast[data-kind='error'] {
+  background: #cf222e;
+}
+.ghruv-toast[data-kind='warn'] {
+  background: #9a6700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ghruv-popover {
+    color: #e6edf3;
+    background: #161b22;
+    border-color: rgba(240, 246, 252, 0.15);
+  }
+  .ghruv-popover-head,
+  .ghruv-popover-foot {
+    background: #21262d;
+    border-color: rgba(240, 246, 252, 0.12);
+  }
+  .ghruv-popover-title,
+  .ghruv-popover-engine,
+  .ghruv-popover-close {
+    color: #8b949e;
+  }
+  .ghruv-popover-close:hover {
+    background: rgba(240, 246, 252, 0.1);
+  }
+  .ghruv-btn {
+    color: #e6edf3;
+    background: #21262d;
+    border-color: rgba(240, 246, 252, 0.15);
+  }
+  .ghruv-btn:hover {
+    background: #30363d;
+  }
+}
+
+/* ==========================================================================
+ * 2. Окно настроек (popup.html)
+ * ======================================================================== */
+
+body.ghruv-popup {
+  width: 420px;
+  margin: 0;
+  padding: 0;
+  color: #1f2328;
+  background: #ffffff;
+  font: 400 13px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+}
+
+.ghruv-popup-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 10px;
+}
+.ghruv-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1f6feb, #8250df);
+  border-radius: 9px;
+}
+.ghruv-popup-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ghruv-popup-sub {
+  font-size: 11px;
+  color: #57606a;
+}
+
+.ghruv-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 10px;
+  border-bottom: 1px solid rgba(31, 35, 40, 0.12);
+}
+.ghruv-tab {
+  flex: 1;
+  padding: 8px 4px;
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #57606a;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.ghruv-tab:hover {
+  color: #1f2328;
+}
+.ghruv-tab[aria-selected='true'] {
+  color: #1f6feb;
+  border-bottom-color: #1f6feb;
+}
+
+.ghruv-panel {
+  display: none;
+  padding: 12px 14px;
+  max-height: 340px;
+  overflow-y: auto;
+}
+.ghruv-panel.ghruv-active {
+  display: block;
+}
+
+.ghruv-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(31, 35, 40, 0.07);
+}
+.ghruv-field:last-child {
+  border-bottom: none;
+}
+.ghruv-field label {
+  flex: 1;
+  cursor: pointer;
+}
+.ghruv-field .ghruv-hint {
+  display: block;
+  font-size: 11px;
+  color: #57606a;
+}
+.ghruv-field select,
+.ghruv-field input[type='text'],
+.ghruv-field input[type='password'],
+.ghruv-field input[type='number'] {
+  max-width: 190px;
+  padding: 5px 7px;
+  font: 400 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: inherit;
+  background: #f6f8fa;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+.ghruv-field input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: #1f6feb;
+  cursor: pointer;
+}
+.ghruv-field-stack {
+  display: block;
+}
+.ghruv-field-stack input[type='text'],
+.ghruv-field-stack input[type='password'] {
+  width: 100%;
+  max-width: none;
+  margin-top: 4px;
+}
+
+.ghruv-section-title {
+  margin: 12px 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #57606a;
+}
+.ghruv-section-title:first-child {
+  margin-top: 0;
+}
+
+.ghruv-glossary-text {
+  width: 100%;
+  min-height: 190px;
+  padding: 8px;
+  font: 400 12px/1.5 ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+  color: inherit;
+  background: #f6f8fa;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 6px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+
+.ghruv-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ghruv-button {
+  padding: 6px 11px;
+  font: 500 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  color: #24292f;
+  background: #f6f8fa;
+  border: 1px solid rgba(31, 35, 40, 0.15);
+  border-radius: 6px;
+  cursor: pointer;
+}
+.ghruv-button:hover {
+  background: #eaeef2;
+}
+.ghruv-button.ghruv-primary {
+  color: #ffffff;
+  background: #1f6feb;
+  border-color: #1f6feb;
+}
+.ghruv-button.ghruv-primary:hover {
+  background: #388bfd;
+}
+.ghruv-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ghruv-engines-status {
+  margin-top: 8px;
+}
+.ghruv-engine {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  margin-bottom: 6px;
+  background: #f6f8fa;
+  border: 1px solid rgba(31, 35, 40, 0.1);
+  border-radius: 6px;
+}
+.ghruv-engine-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: #8b949e;
+}
+.ghruv-engine[data-state='available'] .ghruv-engine-dot,
+.ghruv-engine[data-state='downloadable'] .ghruv-engine-dot,
+.ghruv-engine[data-state='downloading'] .ghruv-engine-dot {
+  background: #1a7f37;
+}
+.ghruv-engine[data-state='error'] .ghruv-engine-dot {
+  background: #cf222e;
+}
+.ghruv-engine-name {
+  font-weight: 600;
+  font-size: 12px;
+}
+.ghruv-engine-detail {
+  font-size: 11px;
+  color: #57606a;
+  word-break: break-word;
+}
+
+.ghruv-help {
+  font-size: 12px;
+  color: #57606a;
+}
+.ghruv-help code {
+  padding: 1px 4px;
+  font-size: 11px;
+  background: #f6f8fa;
+  border-radius: 4px;
+}
+.ghruv-help ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+
+.ghruv-popup-footer {
+  padding: 10px 14px 12px;
+  border-top: 1px solid rgba(31, 35, 40, 0.12);
+  background: #f6f8fa;
+}
+.ghruv-status {
+  min-height: 16px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #57606a;
+  word-break: break-word;
+}
+.ghruv-status[data-kind='error'] {
+  color: #cf222e;
+}
+.ghruv-status[data-kind='warn'] {
+  color: #9a6700;
+}
+.ghruv-status[data-kind='ok'] {
+  color: #1a7f37;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.ghruv-popup {
+    color: #e6edf3;
+    background: #0d1117;
+  }
+  .ghruv-popup-sub,
+  .ghruv-tab,
+  .ghruv-field .ghruv-hint,
+  .ghruv-section-title,
+  .ghruv-engine-detail,
+  .ghruv-help,
+  .ghruv-status {
+    color: #8b949e;
+  }
+  .ghruv-tabs,
+  .ghruv-field,
+  .ghruv-popup-footer {
+    border-color: rgba(240, 246, 252, 0.12);
+  }
+  .ghruv-tab:hover {
+    color: #e6edf3;
+  }
+  .ghruv-field select,
+  .ghruv-field input[type='text'],
+  .ghruv-field input[type='password'],
+  .ghruv-field input[type='number'],
+  .ghruv-glossary-text {
+    background: #161b22;
+    border-color: rgba(240, 246, 252, 0.15);
+  }
+  .ghruv-button {
+    color: #e6edf3;
+    background: #21262d;
+    border-color: rgba(240, 246, 252, 0.15);
+  }
+  .ghruv-button:hover {
+    background: #30363d;
+  }
+  .ghruv-engine {
+    background: #161b22;
+    border-color: rgba(240, 246, 252, 0.12);
+  }
+  .ghruv-popup-footer {
+    background: #161b22;
+  }
+  .ghruv-help code {
+    background: #21262d;
+  }
+}

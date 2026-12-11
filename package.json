@@ -1,0 +1,18 @@
+{
+  "name": "github-ru-translator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Расширение Chrome/Firefox (Manifest V3): локальный перевод README, issues, PR и комментариев GitHub на русский язык",
+  "scripts": {
+    "test": "node test/smoke-test.mjs && node test/background-fx.mjs && node test/verify-structure.mjs && node test/e2e-jsdom.mjs",
+    "test:unit": "node test/smoke-test.mjs",
+    "test:firefox": "node test/background-fx.mjs",
+    "test:structure": "node test/verify-structure.mjs",
+    "test:e2e": "node test/e2e-jsdom.mjs",
+    "icons": "python3 tools/make-icons.py",
+    "serve": "python3 -m http.server 8777 --bind 127.0.0.1"
+  },
+  "devDependencies": {
+    "jsdom": "^31.0.0"
+  }
+}
