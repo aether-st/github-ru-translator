@@ -3,6 +3,30 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — по [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.0.1] — 2026-12-11
+
+### Добавлено
+
+- Витрина расширения — `docs/demo.html`: настоящий `content.js` и словарь на
+  GitHub-подобной странице; из неё собран скриншот `docs/demo.png` для README
+  и карточек продукта.
+- 70 новых слов и 30 словосочетаний: `install`, `compile`, `report`, `coverage`,
+  `mock`, `stub`, `fixture`, `benchmark`, `credentials`, `session`, `cookie`,
+  `reviewer`, `approver`, `feedback`, `summary` и другие частотные слова из
+  README и обсуждений.
+- Связки «is/are + причастие»: `are listed` → «перечислены», `is set` → «задан»,
+  `are installed` → «устанавливаются», `is supported` → «поддерживается» —
+  без них пословный перевод звучал рвано.
+- Порядок действий: `first step` → «первый шаг», `next step` → «следующий шаг».
+
+### Исправлено
+
+- `second` переводится как «второй» (раньше — «секунда», из-за чего
+  «Second step» превращалось в «Секунда шаг»); для времени остались
+  `seconds` и словосочетание `per second`.
+- Вернулись случайно потерянные при рефакторинге `install`, `compile`,
+  `compilation`.
+
 ## [1.0.0] — 2026-12-11
 
 Первая публичная версия.
@@ -47,4 +71,5 @@
 - Папка `offscreen/`, разрешение `offscreen` в манифесте, поля LibreTranslate и
   Ollama в настройках, весь код обращения к внешним сервисам.
 
+[1.0.1]: https://github.com/aether-st/github-ru-translator/releases/tag/v1.0.1
 [1.0.0]: https://github.com/aether-st/github-ru-translator/releases/tag/v1.0.0

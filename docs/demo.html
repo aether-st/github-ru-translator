@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+  docs/demo.html — витрина расширения для скриншота и ручного просмотра.
+  Подключает НАСТОЯЩИЕ shared/glossary.js, shared/engines.js, content.js и
+  styles.css и подменяет chrome.* синхронной заглушкой, чтобы перевод успевал
+  отрисоваться до события load (это важно для headless-скриншота).
+
+  Запуск:  python3 -m http.server 8777   (из корня проекта)
+           открыть http://127.0.0.1:8777/docs/demo.html
+  Скриншот: firefox --headless --no-remote --profile /tmp/ffprofile \
+             --window-size=1180,860 --screenshot docs/demo.png \
+             http://127.0.0.1:8777/docs/demo.html
+-->
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <title>GitHub RU Translator — как это выглядит</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 28px 24px 34px;
+        background: #010409;
+        color: #e6edf3;
+        font: 400 15px/1.6 -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; }
+      .topbar {
+        display: flex; align-items: center; gap: 10px;
+        padding: 0 2px 14px; color: #8b949e; font-size: 13px;
+      }
+      .repo { color: #58a6ff; font-weight: 600; }
+      .sep { color: #30363d; }
+      .badge {
+        margin-left: auto; padding: 3px 9px; border-radius: 999px;
+        background: #0d419d22; border: 1px solid #1f6feb55; color: #58a6ff;
+        font-size: 11.5px; font-weight: 600; letter-spacing: .3px;
+      }
+      .card {
+        background: #0d1117; border: 1px solid #30363d; border-radius: 10px; overflow: hidden;
+      }
+      .card-head {
+        display: flex; align-items: center; gap: 8px;
+        padding: 11px 16px; background: #161b22; border-bottom: 1px solid #30363d;
+        font-size: 13px; color: #8b949e;
+      }
+      .card-head b { color: #e6edf3; font-weight: 600; }
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }
+      /* имитация рендера README на GitHub */
+      .markdown-body {
+        position: relative;
+        padding: 22px 28px 26px;
+        background: #0d1117;
+        color: #e6edf3;
+      }
+      .markdown-body h1 {
+        margin: 0 0 14px; padding-bottom: 8px; font-size: 27px; font-weight: 600;
+        border-bottom: 1px solid #21262d;
+      }
+      .markdown-body p { margin: 0 0 14px; }
+      .markdown-body ul { margin: 0 0 14px; padding-left: 26px; }
+      .markdown-body li { margin: 4px 0; }
+      .markdown-body code {
+        padding: 2px 6px; font: 500 85%/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: #6e768166; border-radius: 6px;
+      }
+      .markdown-body pre {
+        margin: 0 0 14px; padding: 14px 16px; overflow: auto;
+        background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+      }
+      .markdown-body pre code { padding: 0; background: none; font-size: 13px; color: #e6edf3; }
+      .markdown-body strong { font-weight: 600; }
+      .markdown-body a { color: #58a6ff; text-decoration: none; }
+      .foot {
+        display: flex; align-items: center; gap: 8px;
+        padding: 12px 4px 0; color: #6e7681; font-size: 12.5px;
+      }
+      .foot .ok { color: #3fb950; font-weight: 600; }
+      /* Витрина: тост о количестве фрагментов на снимке не нужен,
+         а кнопку RU/EN показываем без «приглушения» до наведения. */
+      .ghruv-toast { display: none !important; }
+      .markdown-body .ghruv-blockbtn { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <span class="repo">aether-st / github-ru-translator</span>
+        <span class="sep">·</span>
+        <span>README.md</span>
+        <span class="badge">локальный словарь · без сети</span>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><span class="dot"></span><b>README.md</b> · предпросмотр</div>
+        <article class="markdown-body">
+          <h1>Getting started</h1>
+          <p>Clone the repository and run the tests.</p>
+          <ul>
+            <li>Clone the repository</li>
+            <li>Push the changes</li>
+            <li>Open a pull request</li>
+            <li>See the documentation</li>
+          </ul>
+          <p>
+            Dependencies are installed with <code>npm install</code>, and tests are run
+            with <a href="#"><code>npm test</code></a>.
+          </p>
+          <pre><code>npm install
+npm test</code></pre>
+          <p>Make sure that the <strong>API</strong> key is set in the environment variables.</p>
+          <p>Known issues are listed in the README.</p>
+        </article>
+      </div>
+
+      <div class="foot">
+        <span class="ok">✔</span>
+        <span>перевод выполнен локальным словарём — данные не покидают компьютер</span>
+      </div>
+    </div>
+
+    <!-- ===================== 1. Заглушка chrome.* (синхронная) ===================== -->
+    <script>
+      window.__demoSettings = {
+        enabled: true,
+        autoTranslate: true,
+        engine: 'offline',
+        sourceLang: 'en',
+        targetLang: 'ru',
+        showBlockButtons: true,
+        showSelectionButton: true,
+        highlight: true,
+        cacheEnabled: true,
+        maxCharsPerRequest: 6000,
+        glossary: []
+      };
+
+      /** Синхронный «background»: словарь терминов → движок → возврат терминов. */
+      window.__demoBackgroundSync = function (message) {
+        if (!message) return { ok: false, error: 'пустое сообщение' };
+
+        if (message.type === 'ghruv:settings:get') {
+          var settings = Object.assign({}, window.__demoSettings);
+          settings.glossary = GHRU.Glossary.DEFAULT_GLOSSARY.slice();
+          return {
+            ok: true,
+            settings: settings,
+            capabilities: {
+              isFirefox: true,
+              defaultEngine: 'offline',
+              engineIds: ['offline'],
+              engines: [{ id: 'offline', label: 'Словарь (оффлайн)', recommended: true, state: 'available' }],
+              dictionary: GHRU.Engines.dictionarySize()
+            }
+          };
+        }
+
+        if (message.type === 'ghruv:glossary:get') {
+          return { ok: true, glossary: GHRU.Glossary.DEFAULT_GLOSSARY.slice() };
+        }
+
+        if (message.type === 'ghruv:translate') {
+          var compiled = GHRU.Glossary.compile(GHRU.Glossary.DEFAULT_GLOSSARY);
+          var prepared = (message.texts || []).map(function (text) { return compiled.protect(text); });
+          return {
+            ok: true,
+            engine: 'offline',
+            engineLabel: 'Словарь',
+            cached: 0,
+            degraded: false,
+            translations: prepared.map(function (item) {
+              return compiled.restore(GHRU.Engines._translateOne(item.text), item.tokens);
+            })
+          };
+        }
+
+        return { ok: false, error: 'демо: неизвестный запрос ' + message.type };
+      };
+
+      window.chrome = {
+        runtime: {
+          lastError: null,
+          sendMessage: function (message, callback) {
+            callback(window.__demoBackgroundSync(message)); // синхронно — важно для скриншота
+          },
+          onMessage: { listeners: [], addListener: function (fn) { this.listeners.push(fn); } },
+          getURL: function (p) { return p; }
+        },
+        storage: {
+          local: { get: function (k, cb) { cb({}); }, set: function (v, cb) { if (cb) cb(); } },
+          sync: { get: function (k, cb) { cb({}); }, set: function (v, cb) { if (cb) cb(); } },
+          onChanged: { addListener: function () {} }
+        },
+        scripting: {}
+      };
+
+      /* Хук для автопроверки витрины (test/e2e-jsdom.mjs и ручная отладка):
+         даёт команду content.js так же, как это делает фоновый скрипт. */
+      window.chrome.runtime.__trigger = function (message) {
+        return new Promise(function (resolve) {
+          var responded = false;
+          var sendResponse = function (response) { if (!responded) { responded = true; resolve(response); } };
+          var listeners = window.chrome.runtime.onMessage.listeners;
+          for (var i = 0; i < listeners.length; i++) {
+            try { listeners[i](message, {}, sendResponse); } catch (e) { /* игнорируем */ }
+          }
+          setTimeout(function () { sendResponse(null); }, 15000);
+        });
+      };
+    </script>
+
+    <!-- ===================== 2. Настоящий код расширения ===================== -->
+    <script src="../shared/glossary.js"></script>
+    <script src="../shared/engines.js"></script>
+    <script src="../content.js"></script>
+  </body>
+</html>

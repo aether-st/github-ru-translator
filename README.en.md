@@ -4,7 +4,7 @@
 
 A Firefox and Chrome extension (Manifest V3) that translates GitHub READMEs,
 issues, pull requests and comments into Russian using a built-in dictionary:
-735 words and 106 phrases, including IT and game-development vocabulary.
+782 words and 135 phrases, including IT and game-development vocabulary.
 
 [![Tests](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2ea043.svg)](LICENSE)

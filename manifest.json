@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GitHub RU Translator — локальный перевод GitHub",
   "short_name": "GH RU Translator",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Переводит README, issues, pull request'ы и комментарии GitHub на русский. Движок один — встроенный локальный словарь: без сети, без моделей, мгновенно.",
   "minimum_chrome_version": "102",
 

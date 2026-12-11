@@ -4,7 +4,7 @@
 
 Расширение для Firefox и Chrome (Manifest V3) переводит README, issue,
 pull request'ы и комментарии на русский язык встроенным словарём:
-735 слов и 106 словосочетаний, включая IT- и gamedev-лексику.
+782 слова и 135 словосочетаний, включая IT- и gamedev-лексику.
 
 [![Тесты](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2ea043.svg)](LICENSE)
@@ -84,6 +84,8 @@ GitHub — англоязычный. Читать README и обсуждения
 ---
 
 ## Как это выглядит
+
+![Как выглядит перевод README](docs/demo.png)
 
 ```text
 EN  Getting started
@@ -233,7 +235,10 @@ github-ru-translator/
 ├── shared/
 │   ├── engines.js             # локальный словарь + выбор движка (Firefox-safe)
 │   └── glossary.js            # термины, парсер, плейсхолдеры
-├── docs/architecture.svg      # схема выше
+├── docs/
+│   ├── architecture.svg       # схема выше
+│   ├── demo.html              # витрина: настоящий content.js на GitHub-подобной странице
+│   └── demo.png               # скриншот витрины (для README и карточек продуктов)
 ├── icons/                     # иконки 16/32/48/128 (генерируются скриптом)
 ├── tools/make-icons.py        # генератор иконок без зависимостей
 ├── tools/pack.sh              # сборка dist/chrome.zip и dist/firefox.zip
