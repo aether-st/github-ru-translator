@@ -117,6 +117,29 @@ else fail('permissions.offscreen больше не нужен — удалите
 if (chromeManifest.background.service_worker === 'background.js') ok('Chrome использует service worker');
 else fail('Chrome-манифест должен использовать service_worker');
 
+/* ------------------------------------------- 3.4 Версии и разрешения ------ */
+console.log('\nВерсии и лишние разрешения:');
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8'));
+const versions = {
+  'manifest.json': chromeManifest.version,
+  'manifest.firefox.json': firefoxManifest.version,
+  'package.json': pkg.version,
+  'package-lock.json': lock.version
+};
+const uniqueVersions = [...new Set(Object.values(versions))];
+if (uniqueVersions.length === 1) ok('версия совпадает во всех файлах: ' + uniqueVersions[0]);
+else fail('версии разошлись: ' + JSON.stringify(versions));
+
+for (const [manifestName, manifest] of [['manifest.json', chromeManifest], ['manifest.firefox.json', firefoxManifest]]) {
+  const hosts = (manifest.host_permissions || []).join(' ');
+  if (/localhost|127\.0\.0\.1/.test(hosts)) {
+    fail(manifestName + ': разрешение на localhost/127.0.0.1 больше не нужно — в коде нет сети');
+  } else {
+    ok(manifestName + ': нет разрешений на localhost/127.0.0.1');
+  }
+}
+
 /* ------------------------------------------- 3.5 CSS переключения и подсветки */
 console.log('\nCSS (переключение оригинал/перевод):');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
@@ -286,7 +309,9 @@ for (const doc of ['README.md', 'README.en.md', 'LICENSE', 'CHANGELOG.md', 'CONT
 
 /* ------------------------------------------- 8. приватность ---------------- */
 console.log('\nПриватность (никаких внешних серверов):');
-const forbidden = /https?:\/\/(?!127\.0\.0\.1|localhost)[a-z0-9.-]+\//gi;
+// Никаких адресов вообще: ни внешних, ни локальных. Раньше в списке исключений
+// были 127.0.0.1/localhost — они остались от сетевых движков прошлых версий.
+const forbidden = /https?:\/\/[a-z0-9.-]+\//gi;
 let leaks = 0;
 for (const file of ['background.js', 'content.js', 'popup.js', 'shared/engines.js', 'shared/glossary.js']) {
   const code = fs.readFileSync(path.join(root, file), 'utf8');

@@ -108,7 +108,12 @@
 
   // Артикли и связки, которые в русском не нужны: удаляем.
   const DROP_WORDS = {
-    a: 1, an: 1, the: 1, is: 1, are: 1, am: 1, be: 1, been: 1, being: 1, to: 1, of: 1
+    a: 1, an: 1, the: 1, is: 1, are: 1, am: 1, be: 1, been: 1, being: 1, to: 1, of: 1,
+    // Служебные глаголы и местоимения. В русском предложение строится иначе:
+    // «the tests were not passing» читается лучше как «тесты не passing»,
+    // чем как «тесты were не passing».
+    was: 1, were: 1, do: 1, does: 1, did: 1, has: 1, have: 1, had: 1,
+    will: 1, would: 1, shall: 1, its: 1
   };
 
   // Устойчивые словосочетания — обрабатываются до пословного перевода
@@ -150,7 +155,6 @@
     ['feel free', 'можете смело'],
     ['does not', 'не'],
     ['do not', 'не'],
-    ["don't", 'не'],
     ['is not', 'не является'],
     ['are not', 'не'],
     ['not only', 'не только'],
@@ -257,7 +261,104 @@
     ['second step', 'второй шаг'],
     ['next step', 'следующий шаг'],
     ['last step', 'последний шаг'],
-    ['as described', 'как описано']
+    ['as described', 'как описано'],
+
+    // --- служебные обороты -------------------------------------------------
+    ['it is', ''],
+    ['it was', ''],
+    ['this is', 'это'],
+    ['that is', 'это'],
+    ['there is', 'есть'],
+    ['there are', 'есть'],
+    ['as well', 'также'],
+    ['and so on', 'и так далее'],
+
+    // --- типовые строки интерфейса и README GitHub -------------------------
+    ['no description', 'нет описания'],
+    ['website, or topics provided', 'сайт и темы не указаны'],
+    ['files changed', 'изменённые файлы'],
+    ['commits ahead of', 'коммитов опережает'],
+    ['commits behind', 'коммитов отстаёт от'],
+    ['ahead of', 'впереди'],
+    ['requested a review', 'запросил ревью'],
+    ['requested changes', 'запросил изменения'],
+    ['has been archived', 'был архивирован'],
+    ['at this time', 'в данный момент'],
+    ['perform that action', 'выполнить это действие'],
+
+    // --- согласование: словарь не умеет род и падеж, поэтому частые обороты
+    //     заданы целиком («Это репозиторий» → «Этот репозиторий») -----------
+    ['this repository', 'этот репозиторий'],
+    ['this branch', 'эта ветка'],
+    ['this file', 'этот файл'],
+    ['this issue', 'эта проблема'],
+    ['this project', 'этот проект'],
+    ['this tool', 'этот инструмент'],
+    ['this version', 'эта версия'],
+    ['this library', 'эта библиотека'],
+    ['by the owner', 'владельцем'],
+    ['the owner', 'владелец'],
+    ['set up', 'настроить'],
+    ['to install', 'для установки'],
+    ['read more about', 'подробнее о'],
+    ['read more', 'подробнее'],
+    ['about it', 'об этом'],
+    ['for parsing', 'для разбора'],
+    ['memory leaks', 'утечки памяти'],
+    ['memory leak', 'утечка памяти'],
+    ['improved performance', 'улучшена производительность'],
+    ['contributions are welcome', 'вклад приветствуется'],
+    // В переводах фраз НЕ должно быть латиницы: словесный проход идёт после
+    // фраз и перевёл бы такое слово повторно («создать issue» → «создать проблема»).
+    ['please open an issue first', 'пожалуйста, сначала создайте проблему'],
+    ['please open an issue', 'пожалуйста, создайте проблему'],
+    ['open an issue', 'создать проблему'],
+    ['read more about it', 'подробнее об этом'],
+    ['please note', 'обратите внимание'],
+    ['is not supported', 'не поддерживается'],
+    ['is not available', 'недоступен']
+  ];
+
+  // Сокращения обрабатываются ОТДЕЛЬНЫМ проходом — до общих словосочетаний.
+  // Иначе фраза «you can» съедала начало «you can’t», и в переводе оставалось
+  // «Вы можете’t». Формы с местоимением идут в списке отдельно: так выходит
+  // «вы не можете», а не «вы не может».
+  const CONTRACTIONS = [
+    ["you can't", 'вы не можете'],
+    ["we can't", 'мы не можем'],
+    ["i can't", 'я не могу'],
+    ["they can't", 'они не могут'],
+    ["it can't", 'не может'],
+    ["you don't", 'вы не'],
+    ["we don't", 'мы не'],
+    ["i don't", 'я не'],
+    ["they don't", 'они не'],
+    ["it doesn't", 'не'],
+    ["you're", 'вы'],
+    ["we're", 'мы'],
+    ["they're", 'они'],
+    ["i'm", 'я'],
+    ["you've", 'вы'],
+    ["we've", 'мы'],
+    ["i've", 'я'],
+    ["you'll", 'вы'],
+    ["can't", 'не может'],
+    ['cannot', 'не может'],
+    ["won't", 'не будет'],
+    ["don't", 'не'],
+    ["doesn't", 'не'],
+    ["didn't", 'не'],
+    ["isn't", 'не'],
+    ["aren't", 'не'],
+    ["wasn't", 'не'],
+    ["weren't", 'не'],
+    ["wouldn't", 'не будет'],
+    ["shouldn't", 'не следует'],
+    ["couldn't", 'не удалось'],
+    ["it's", 'это'],
+    ["that's", 'это'],
+    ["there's", 'есть'],
+    ["let's", 'давайте']
   ];
 
   // Пословный словарь (ключи в нижнем регистре).
@@ -511,7 +612,52 @@
     rename: 'переименовать', paste: 'вставить', modify: 'изменить',
     fast: 'быстрый', slow: 'медленный', complex: 'сложный', hard: 'сложный',
     summary: 'сводка', feedback: 'обратная связь', question: 'вопрос',
-    questions: 'вопросы', answer: 'ответ', answers: 'ответы'
+    questions: 'вопросы', answer: 'ответ', answers: 'ответы',
+
+    /* ---------------------- пробелы, найденные прогоном движка ------------ */
+    // Эти слова раньше оставались латиницей прямо посреди русской фразы.
+    owner: 'владелец', owners: 'владельцы', ahead: 'впереди',
+    contribution: 'вклад', contributions: 'вклады',
+    someone: 'кто-то', anyone: 'кто угодно', everyone: 'все',
+    perform: 'выполнить', performs: 'выполняет', performed: 'выполнено',
+    collaborate: 'сотрудничать', collaboration: 'совместная работа',
+    leak: 'утечка', leaks: 'утечки',
+    improve: 'улучшить', improves: 'улучшает', improved: 'улучшено',
+    improvement: 'улучшение', improvements: 'улучшения',
+    pass: 'проходить', passes: 'проходит', passed: 'пройден', passing: 'прохождение',
+    avoid: 'избегать', prevent: 'предотвратить', prevents: 'предотвращает',
+    handle: 'обработать', handles: 'обрабатывает', handled: 'обработано',
+    throw: 'выбросить', failure: 'сбой',
+    succeed: 'успешно завершиться', success: 'успех', successful: 'успешный',
+    successfully: 'успешно', appear: 'появиться', appears: 'появляется',
+    seem: 'казаться', belong: 'принадлежать',
+    contain: 'содержать', contains: 'содержит',
+    exclude: 'исключать', excluded: 'исключён',
+    publish: 'опубликовать', published: 'опубликован',
+    downstream: 'нижестоящий', approval: 'одобрение',
+    topic: 'тема', topics: 'темы', website: 'сайт',
+    changelog: 'история изменений', document: 'документ', documents: 'документы',
+    word: 'слово', words: 'слова', address: 'адрес', addresses: 'адреса',
+    it: 'это', parsing: 'разбор',
+
+    /* ---------------------- множественное число --------------------------- */
+    // Раньше форма выводилась из единственного числа угадыванием основы:
+    // «notes» вообще превращалось в «Не» (основа -es давала «not»).
+    notes: 'заметки', bugs: 'ошибки', lines: 'строки', pages: 'страницы',
+    messages: 'сообщения', responses: 'ответы', requests: 'запросы',
+    names: 'имена', states: 'состояния', cases: 'случаи', classes: 'классы',
+    processes: 'процессы',
+
+    /* ---------------------- составные слова через дефис ------------------- */
+    // Любое слово с дефисом считалось кодом и оставалось латиницей.
+    'read-only': 'только для чтения', 'cross-platform': 'кроссплатформенный',
+    'multi-platform': 'мультиплатформенный', 'open-source': 'с открытым кодом',
+    'command-line': 'командная строка', 'real-time': 'в реальном времени',
+    'up-to-date': 'актуальный', 'built-in': 'встроенный',
+    'user-friendly': 'удобный', 'step-by-step': 'пошаговый',
+    'third-party': 'сторонний', 'well-known': 'известный',
+    'high-quality': 'качественный', 'low-level': 'низкоуровневый',
+    'end-to-end': 'сквозной', 'dependency-free': 'без зависимостей'
   };
 
   /* ======================================================================
@@ -522,18 +668,35 @@
     return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
-  const PHRASE_RULES = PHRASES.slice()
-    .sort(function (a, b) { return b[0].length - a[0].length; })
-    .map(function (pair) {
-      const body = escapeRegExp(pair[0]);
-      let re;
-      try {
-        re = new RegExp('(?<![\\p{L}\\p{N}_])' + body + '(?![\\p{L}\\p{N}_])', 'giu');
-      } catch (e) {
-        re = new RegExp('\\b' + body + '\\b', 'gi');
-      }
-      return { re: re, ru: pair[1] };
-    });
+  /** Собирает правила замены: длинные фразы применяются первыми. */
+  function buildRules(list) {
+    return list.slice()
+      .sort(function (a, b) { return b[0].length - a[0].length; })
+      .map(function (pair) {
+        const body = escapeRegExp(pair[0]);
+        let re;
+        try {
+          re = new RegExp('(?<![\\p{L}\\p{N}_])' + body + '(?![\\p{L}\\p{N}_])', 'giu');
+        } catch (e) {
+          re = new RegExp('\\b' + body + '\\b', 'gi');
+        }
+        return { re: re, ru: pair[1] };
+      });
+  }
+
+  /** Последовательно применяет правила к тексту. */
+  function applyRules(text, rules) {
+    let out = text;
+    for (let i = 0; i < rules.length; i++) {
+      const rule = rules[i];
+      rule.re.lastIndex = 0;
+      out = out.replace(rule.re, rule.ru);
+    }
+    return out;
+  }
+
+  const CONTRACTION_RULES = buildRules(CONTRACTIONS);
+  const PHRASE_RULES = buildRules(PHRASES);
 
   // Файлы, пакеты и конфиги: package.json, Node.js, index.html, main.gd,
   // requirements.txt, .gitignore и т.п. Их НЕЛЬЗЯ разбирать по словам, иначе
@@ -566,7 +729,9 @@
   function wordStems(word) {
     const out = [];
     if (word.length > 4 && word.endsWith('ies')) out.push(word.slice(0, -3) + 'y');
-    if (word.length > 3 && word.endsWith('es')) out.push(word.slice(0, -2));
+    // -es отбрасываем только после шипящих и свистящих: boxes → box, watches → watch,
+    // dishes → dish. Иначе «notes» давало основу «not» и переводилось как «Не».
+    if (word.length > 3 && /(?:s|x|z|ch|sh)es$/.test(word)) out.push(word.slice(0, -2));
     if (word.length > 3 && word.endsWith('s')) out.push(word.slice(0, -1));
     if (word.length > 5 && word.endsWith('ing')) {
       const base = word.slice(0, -3);
@@ -616,6 +781,12 @@
   function translateWord(word) {
     const lower = word.toLowerCase();
     if (Object.prototype.hasOwnProperty.call(DROP_WORDS, lower)) return '';
+    // Составные слова ищем целиком: read-only, cross-platform, command-line.
+    // Если такого слова в словаре нет — возвращаем как есть (это может быть код).
+    if (lower.indexOf('-') !== -1) {
+      const compound = lookupWord(lower);
+      return compound ? matchCase(word, compound) : word;
+    }
     if (shouldKeepWord(word)) return word;
     const hit = lookupWord(lower);
     if (!hit) return word; // незнакомое слово остаётся в оригинале
@@ -629,15 +800,23 @@
       .replace(/\s+([,.;:!?])/g, '$1')
       .replace(/([(\[])\s+/g, '$1')
       .replace(/\s+([)\]}])/g, '$1')
+      // « - » между словами — это тире, а не дефис: «a - b» → «a — b».
+      .replace(/(\S)\s+-\s+(\S)/g, '$1 — $2')
+      // После удалённых служебных слов остаются осиротевшие знаки: «, ,» и «, .».
+      .replace(/\s*,\s*,+/g, ',')
+      .replace(/,\s*([.!?])/g, '$1')
+      .replace(/^\s*[,;:]\s*/, '')
       .replace(/^\s+/, '')
       .replace(/\s+$/, '')
-      .replace(/(^|[.!?]\s+)([а-яё])/g, function (m, prefix, letter) {
+      .replace(/(^|[.!?…]\s+)([а-яё])/g, function (m, prefix, letter) {
         return prefix + letter.toUpperCase();
       });
   }
 
   function translateSegmentOffline(segment) {
-    let out = String(segment);
+    // Типографские апострофы (‘ ’ ´) приводим к ASCII: иначе «can’t» не совпадает
+    // с фразой «can't» и в переводе остаётся «может’t».
+    let out = String(segment).replace(/[\u2018\u2019\u02BC\u00B4]/g, "'");
 
     // 1) Прячем имена файлов/пакетов за служебные метки — они неприкосновенны.
     const keeped = [];
@@ -648,19 +827,18 @@
       return KEEP_TOKEN_OPEN + idx + KEEP_TOKEN_CLOSE;
     });
 
-    // 2) Словосочетания (от длинных к коротким).
-    for (let i = 0; i < PHRASE_RULES.length; i++) {
-      const rule = PHRASE_RULES[i];
-      rule.re.lastIndex = 0;
-      out = out.replace(rule.re, rule.ru);
-    }
+    // 2) Сокращения — до словосочетаний, иначе «you can» съедает «you can’t».
+    out = applyRules(out, CONTRACTION_RULES);
 
-    // 3) Отдельные слова: неизвестные остаются латиницей.
+    // 3) Словосочетания (от длинных к коротким).
+    out = applyRules(out, PHRASE_RULES);
+
+    // 4) Отдельные слова: неизвестные остаются латиницей.
     out = out.replace(/[A-Za-z][A-Za-z'-]*/g, function (word) {
       return translateWord(word);
     });
 
-    // 4) Возвращаем имена файлов и пакетов на место.
+    // 5) Возвращаем имена файлов и пакетов на место.
     if (keeped.length) {
       KEEP_TOKEN_RE.lastIndex = 0;
       out = out.replace(KEEP_TOKEN_RE, function (match, digits) {
@@ -888,6 +1066,8 @@
     chunkTexts: chunkTexts,
     dictionarySize: function () { return { words: wordCount(), phrases: phraseCount() }; },
     // для тестов
-    _translateOne: translateOneOffline
+    _translateOne: translateOneOffline,
+    _phrases: PHRASES,
+    _contractions: CONTRACTIONS
   };
 })(typeof globalThis !== 'undefined' ? globalThis : self);
