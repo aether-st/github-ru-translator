@@ -384,11 +384,68 @@ await check('в переводах фраз нет латиницы и дубл�
   }
 });
 
-await check('словарь вырос: больше 600 слов', () => {
+await check('словарь вырос: больше 1100 слов', () => {
   const size = Engines.dictionarySize();
-  assert.ok(size.words > 600, 'слов: ' + size.words);
-  assert.ok(size.phrases > 80, 'фраз: ' + size.phrases);
+  assert.ok(size.words > 1100, 'слов: ' + size.words);
+  assert.ok(size.phrases > 180, 'фраз: ' + size.phrases);
   console.log('    словарь: ' + size.words + ' слов, ' + size.phrases + ' словосочетаний');
+});
+
+await check('множественное число переводится множественным', async () => {
+  // Раньше форма выводилась из единственного: projects → «Проект».
+  const cases = [
+    ['projects', 'проекты'],
+    ['images', 'изображения'],
+    ['applications', 'приложения'],
+    ['problems', 'проблемы'],
+    ['downloads', 'загрузки'],
+    ['languages', 'языки'],
+    ['templates', 'шаблоны'],
+    ['workflows', 'рабочие процессы'],
+    ['structures', 'структуры']
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.equal(out.trim().toLowerCase(), expected, source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('частотные слова из реальных README переведены', async () => {
+  const cases = [
+    ['interview', /интервью/i],
+    ['complexity', /сложность/i],
+    ['infrastructure', /инфраструктур/i],
+    ['patterns', /паттерны/i],
+    ['troubleshooting', /устранение неполадок/i],
+    ['prerequisites', /предварительные требования/i],
+    ['reliability', /надёжность/i]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('типовые строки README переводятся целиком', async () => {
+  const cases = [
+    ['All rights reserved.', /Все права защищены/],
+    ['Code of conduct', /Кодекс поведения/],
+    ['Privacy policy', /Политика конфиденциальности/],
+    ['Good first issue', /Хорошая первая задача/],
+    ['Machine learning', /Машинное обучение/],
+    ['Operating system', /Операционная система/],
+    ['You will be able to manage the project.', /Вы сможете управлять/]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('«runs on» переводится как «работает на»', async () => {
+  const [out] = await Engines.offline.translate(['The tool runs on Linux and macOS.']);
+  assert.ok(/работает на/.test(out), out);
+  assert.ok(!/запуски/.test(out), out);
 });
 
 console.log('\nПройдено проверок: ' + passed);

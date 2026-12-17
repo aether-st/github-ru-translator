@@ -3,6 +3,47 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — по [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.2.0] — 2026-12-17
+
+### Добавлено
+
+- **Словарь расширен по корпусу реальных README.** Скачал 46 README популярных
+  проектов (465 КБ текста: CPython, Django, React, Kubernetes, Godot, Playwright,
+  Tauri, Home Assistant, «coding-interview-university» и другие), посчитал частоты
+  и добавил то, чего не хватало чаще всего. Итог: **869 → 1191 слово (+322)** и
+  **180 → 196 словосочетаний (+16)**.
+- **64 формы множественного числа заданы явно.** Раньше они выводились из
+  единственного числа: `projects` → «Проект», `images` → «Изображение»,
+  `structures` → «Структура». Теперь — «проекты», «изображения», «структуры»:
+  `applications`, `binaries`, `components`, `developers`, `downloads`, `guides`,
+  `libraries`, `licenses`, `models`, `problems`, `services`, `templates`,
+  `tutorials`, `workflows` и другие.
+- **Частотные слова из README:** `interview`, `complexity`, `infrastructure`,
+  `patterns`, `prerequisites`, `troubleshooting`, `reliability`, `authentication`,
+  `integration`, `machine`, `modern`, `profile`, `analysis`, `research`,
+  `knowledge`, `experience`, `product`, `platform`, `skills`, `policy` и другие
+  (всего 258 новых слов помимо форм множественного числа).
+- **Типовые строки README теперь переводятся целиком:** «All rights reserved» →
+  «Все права защищены», «Code of conduct» → «Кодекс поведения», «Privacy policy»
+  → «Политика конфиденциальности», «Good first issue» → «Хорошая первая задача»,
+  «Help wanted» → «Нужна помощь», «Machine learning» → «Машинное обучение»,
+  «Operating system» → «Операционная система», «Mailing list» → «Список рассылки»,
+  «You will be able to…» → «Вы сможете…», «Email us» → «Напишите нам»,
+  «Reach out» → «Связаться».
+- **Ключевые слова языков в глоссарии** (`await`, `async`, `const`, `def`, `int`,
+  `let`, `var`, `true`, `false`, `null`): на страницах с кодом они защищены явно,
+  чтобы однажды не перевестись как обычные слова.
+- **4 проверки** (всего 161): формы множественного числа, частотные слова,
+  строки README и «runs on».
+
+### Исправлено
+
+- `runs` → «работает» (было «запуски»: «Инструмент запуски на Linux»).
+- `documented` → «документирован» (было «документ»).
+- Удалены 9 дублирующихся ключей словаря — второе значение молча побеждало первое
+  (`contains`, `dependency`, `dialog`, `environment`, `issue`, `issues`, `level`,
+  `tag`, `variable`). Порог проверки размера словаря поднят с 400 до 1000 слов.
+
 ## [1.1.0] — 2026-12-17
 
 ### Исправлено

@@ -224,7 +224,9 @@ for (const deadId of ['libreUrl', 'libreApiKey', 'ollamaUrl', 'ollamaModel']) {
 console.log('\nСловарь терминов:');
 const glossaryJs = fs.readFileSync(path.join(root, 'shared/glossary.js'), 'utf8');
 const requiredTerms = ['commit', 'push', 'pull', 'branch', 'merge', 'node', 'asset',
-  'sprite', 'rigidbody', 'signal', 'slot', 'Godot', 'GDScript', 'Python', 'shader'];
+  'sprite', 'rigidbody', 'signal', 'slot', 'Godot', 'GDScript', 'Python', 'shader',
+  // ключевые слова языков: они не должны переводиться на страницах с кодом
+  'await', 'async', 'const', 'true', 'false', 'null', 'def', 'int', 'let', 'var'];
 const missingTerms = requiredTerms.filter((term) => !new RegExp("source: '" + term + "'").test(glossaryJs));
 if (!missingTerms.length) ok('все запрошенные термины есть: ' + requiredTerms.join(', '));
 else fail('нет терминов в glossary.js: ' + missingTerms.join(', '));
@@ -232,7 +234,9 @@ else fail('нет терминов в glossary.js: ' + missingTerms.join(', '));
 const wordsStart = enginesCode.indexOf('const WORDS = {');
 const wordsBlock = enginesCode.slice(wordsStart, enginesCode.indexOf('\n  };', wordsStart));
 const wordCount = (wordsBlock.match(/[A-Za-z_][A-Za-z0-9_]*\s*:\s*'/g) || []).length;
-if (wordCount > 400) ok('словарь движка расширен: ' + wordCount + ' слов');
+// Порог поднят вместе с расширением словаря по корпусу реальных README:
+// 1191 слово (было 782). Если словарь внезапно усохнет — проверка это заметит.
+if (wordCount > 1000) ok('словарь движка расширен: ' + wordCount + ' слов');
 else fail('словарь движка подозрительно мал: ' + wordCount + ' слов');
 
 /* ------------------------------------------ 7. возможности content.js ------ */

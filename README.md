@@ -4,7 +4,7 @@
 
 Расширение для Firefox и Chrome (Manifest V3) переводит README, issue,
 pull request'ы и комментарии на русский язык встроенным словарём:
-869 слов и 180 словосочетаний, включая IT- и gamedev-лексику.
+1191 слово и 196 словосочетаний, включая IT- и gamedev-лексику.
 
 [![Тесты](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2ea043.svg)](LICENSE)
@@ -253,7 +253,7 @@ github-ru-translator/
 
 ```bash
 npm install        # только для тестов (jsdom)
-npm test           # весь набор: 35 + 17 + 76 + 29 = 157 проверок
+npm test           # весь набор: 39 + 17 + 76 + 29 = 161 проверка
 npm run test:unit        # логика словаря и движка (node:vm)
 npm run test:firefox     # background.js в окружении Firefox
 npm run test:structure   # манифесты, CSP, приватность, CSS, id попапа
@@ -264,7 +264,7 @@ npm run serve            # ручная проверка: http://127.0.0.1:8777/
 
 | Набор | Проверок | Что доказывает |
 |---|---:|---|
-| `smoke-test.mjs` | 35 | словарь, защита терминов, IT/gamedev-лексика, режим Firefox, `run()` без исключений |
+| `smoke-test.mjs` | 39 | словарь, защита терминов, IT/gamedev-лексика, режим Firefox, `run()` без исключений |
 | `background-fx.mjs` | 17 | Firefox-окружение: `browser.*` есть, LLM/offscreen отсутствуют, устаревшие настройки приводятся к словарю |
 | `verify-structure.mjs` | 76 | манифесты, отсутствие кода удалённых движков, CSP, приватность, соответствие id |
 | `e2e-jsdom.mjs` | 29 | сохранение Markdown, кнопки, переключение и откат на реальном `content.js` |

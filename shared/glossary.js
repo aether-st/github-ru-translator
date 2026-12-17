@@ -121,6 +121,18 @@
     { source: 'upstream', target: 'upstream', mode: 'keep', caseSensitive: true, wholeWord: true },
     { source: 'git', target: 'git', mode: 'keep', caseSensitive: false, wholeWord: true },
     { source: 'GitHub Actions', target: 'GitHub Actions', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'await', target: 'await', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'async', target: 'async', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'const', target: 'const', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'def', target: 'def', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'int', target: 'int', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'str', target: 'str', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'bool', target: 'bool', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'true', target: 'true', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'false', target: 'false', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'null', target: 'null', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'let', target: 'let', mode: 'keep', caseSensitive: true, wholeWord: true },
+    { source: 'var', target: 'var', mode: 'keep', caseSensitive: true, wholeWord: true },
 
     /* ==================================================================
      * Godot / GDScript / игровая разработка
