@@ -267,6 +267,123 @@ await check('термины Godot/Python/Git не ломаются', async () =>
   assert.ok(out.includes('Node.js'), 'Node.js не должен превращаться в «узел.js»: ' + out);
 });
 
+/* ------------------------------------------- 8. Качество перевода --------- */
+console.log('\nДвижок: качество перевода:');
+
+await check('сокращения переводятся, а не рвутся об апостроф', async () => {
+  const cases = [
+    ['You can\u2019t perform that action at this time.', /Вы не можете выполнить это действие/],
+    ["can't", /не может/i],
+    ["don't", /^не$/i],
+    ["it's", /^это$/i],
+    ["there's", /^есть$/i]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out.trim()), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('словосочетание не съедает начало сокращения', async () => {
+  // Раньше правило «you can» срабатывало раньше «can’t», и получалось «Вы можете’t».
+  const [out] = await Engines.offline.translate(['You can\u2019t perform that action at this time.']);
+  assert.ok(/Вы не можете/.test(out), out);
+  assert.ok(!/['\u2019]t\b/.test(out), 'обрывок сокращения остался: ' + out);
+});
+
+await check('служебные глаголы не остаются латиницей в середине фразы', async () => {
+  const [out] = await Engines.offline.translate([
+    'The tests were not passing because the build was broken.'
+  ]);
+  assert.ok(!/\bwere\b/.test(out), out);
+  assert.ok(!/\bwas\b/.test(out), out);
+  assert.ok(!/\bnot\b/.test(out), out);
+});
+
+await check('составные слова через дефис переводятся', async () => {
+  const cases = [
+    ['read-only', /только для чтения/i],
+    ['cross-platform', /кроссплатформенн/i],
+    ['command-line', /командная строка/i],
+    ['open-source', /открытым кодом/i]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('код и имена файлов при этом не переводятся', async () => {
+  const [out] = await Engines.offline.translate(['Open package.json and main.py, then run curl -X POST.']);
+  assert.ok(out.includes('package.json'), out);
+  assert.ok(out.includes('main.py'), out);
+  assert.ok(out.includes('curl'), out);
+});
+
+await check('множественное число не подменяется единственным', async () => {
+  const cases = [
+    ['notes', 'заметки'],
+    ['bugs', 'ошибки'],
+    ['lines', 'строки'],
+    ['requests', 'запросы'],
+    ['pages', 'страницы']
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.equal(out.trim().toLowerCase(), expected, source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('«notes» больше не превращается в «Не» (баг основы -es)', async () => {
+  // wordStems отбрасывал -es у любого слова: notes → not → «Не».
+  const [single] = await Engines.offline.translate(['notes']);
+  assert.notEqual(single.trim().toLowerCase(), 'не', 'вернулся баг основы -es');
+  const [inText] = await Engines.offline.translate(['Release notes and notes about the code.']);
+  assert.ok(!/Релиз Не/.test(inText), inText);
+  assert.ok(/заметки/i.test(inText), inText);
+});
+
+await check('частые слова больше не остаются латиницей', async () => {
+  const cases = [
+    ['owner', /владелец/i],
+    ['ahead', /впереди/i],
+    ['someone', /кто-то/i],
+    ['failure', /сбой/i],
+    ['website', /сайт/i],
+    ['contributions', /вклад/i]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('типовые строки GitHub переводятся целиком', async () => {
+  const cases = [
+    ['Files changed', /Изменённые файлы/],
+    ['No description, website, or topics provided.', /сайт и темы не указаны/],
+    ['This repository has been archived by the owner.', /Этот репозиторий был архивирован владельцем/],
+    ['Please open an issue first.', /создайте проблему/],
+    ['Read more about it in the documentation.', /Подробнее об этом/]
+  ];
+  for (const [source, expected] of cases) {
+    const [out] = await Engines.offline.translate([source]);
+    assert.ok(expected.test(out), source + ' → ' + JSON.stringify(out));
+  }
+});
+
+await check('в переводах фраз нет латиницы и дубликатов', () => {
+  // Латиница в переводе фразы опасна: словесный проход идёт ПОСЛЕ фраз и
+  // переведёт такое слово второй раз («создать issue» → «создать проблема»).
+  for (const [name, list] of Object.entries({ phrases: Engines._phrases, contractions: Engines._contractions })) {
+    const latin = list.filter((pair) => /[A-Za-z]/.test(pair[1]));
+    assert.equal(latin.length, 0, name + ': латиница в переводе → ' + JSON.stringify(latin));
+    const sources = list.map((pair) => pair[0]);
+    const duplicates = [...new Set(sources.filter((item, index) => sources.indexOf(item) !== index))];
+    assert.equal(duplicates.length, 0, name + ': дубликаты → ' + JSON.stringify(duplicates));
+  }
+});
+
 await check('словарь вырос: больше 600 слов', () => {
   const size = Engines.dictionarySize();
   assert.ok(size.words > 600, 'слов: ' + size.words);
