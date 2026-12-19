@@ -175,6 +175,12 @@ if (!consent) {
   } else {
     fail('Расширение ничего не собирает — в required должно быть только "none"');
   }
+
+  // На Android то же поле появилось только в 142, поэтому у платформы свой
+  // минимум: без него AMO показывает предупреждение о неподдерживаемом ключе.
+  const androidMin = parseFloat(String(((firefoxManifest.browser_specific_settings || {}).gecko_android || {}).strict_min_version || '0'));
+  if (androidMin >= 142) ok('Firefox для Android: минимум ' + androidMin + ' (нужен 142+)');
+  else fail('Для Android нужен strict_min_version 142+ (gecko_android), сейчас ' + (androidMin || 'не задан'));
 }
 
 /* ------------------------------------------- 3.5 CSS переключения и подсветки */

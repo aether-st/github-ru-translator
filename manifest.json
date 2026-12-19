@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GitHub RU Translator — GitHub по-русски",
   "short_name": "GitHub RU",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "Перевод README, issue и комментариев GitHub на русский встроенным словарём: без сети, моделей и отправки текста наружу.",
   "minimum_chrome_version": "102",
   "permissions": [
