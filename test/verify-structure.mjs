@@ -159,15 +159,22 @@ for (const [manifestName, manifest] of [['manifest.json', chromeManifest], ['man
 // ключе. Проверяем, что одно согласовано с другим.
 const gecko = (firefoxManifest.browser_specific_settings || {}).gecko || {};
 const minVersion = parseFloat(String(gecko.strict_min_version || '0'));
-const hasConsent = Boolean(gecko.data_collection_permissions);
-if (!hasConsent) {
-  ok('Объявление о сборе данных не задано: поддерживается с Firefox 140, а минимум — ' + minVersion);
-} else if (minVersion >= 140) {
-  const required = (gecko.data_collection_permissions || {}).required || [];
-  if (required.length === 1 && required[0] === 'none') ok('Объявление о сборе данных: none (Firefox ' + minVersion + '+)');
-  else fail('Расширение ничего не собирает — в required должно быть только "none"');
-} else {
+const consent = gecko.data_collection_permissions;
+// AMO отклоняет загрузку с ошибкой «The "data_collection_permissions" property
+// is missing» — поле обязательно, а не желательно.
+if (!consent) {
+  fail('AMO требует browser_specific_settings.gecko.data_collection_permissions');
+} else if (minVersion < 140) {
+  // Поле поддерживается только с Firefox 140: при меньшем минимуме линтер
+  // ругается на неподдерживаемый ключ, а старые версии его игнорируют.
   fail(`data_collection_permissions требует Firefox 140+, а strict_min_version = ${minVersion}`);
+} else {
+  const required = (consent || {}).required || [];
+  if (required.length === 1 && required[0] === 'none') {
+    ok('Объявление о сборе данных: none (Firefox ' + minVersion + '+)');
+  } else {
+    fail('Расширение ничего не собирает — в required должно быть только "none"');
+  }
 }
 
 /* ------------------------------------------- 3.5 CSS переключения и подсветки */
