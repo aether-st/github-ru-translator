@@ -3,6 +3,36 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — по [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.2.1] — 2026-12-19
+
+### Исправлено
+
+- **Загрузка в addons.mozilla.org отклонялась: «/name must NOT have more than
+  45 characters».** Имя было 47 символов. Теперь «GitHub RU Translator — GitHub
+  по-русски» (39). Заодно под лимиты магазинов приведены остальные поля:
+  `short_name` 16 → 9 (лимит Chrome — 12), `description` 151/159 → 119
+  (лимит Chrome и AMO — 132). Раньше они проходили только потому, что загрузка
+  валилась раньше — на имени.
+- `author: local` → `Aether Studio`.
+
+### Добавлено
+
+- Проверки лимитов магазинов в `test/verify-structure.mjs` (name, short_name,
+  description) и согласованность `data_collection_permissions` с
+  `strict_min_version`.
+- Шаг `addons-linter` в CI: та же проверка, которой AMO валидирует загрузку,
+  теперь выполняется на каждую сборку — отказ магазина видно до отправки.
+
+### Примечание
+
+- Firefox требует поле `browser_specific_settings.gecko.data_collection_permissions`
+  (какие данные собирает расширение). Оно поддерживается начиная с Firefox 140,
+  поэтому при заявленном `strict_min_version: 115` линтер предупреждает о
+  неподдерживаемом ключе. Совместимость с 115+ сохранена: для обновления
+  существующего расширения это предупреждение, а не ошибка. Чтобы в карточке AMO
+  появилась отметка «данные не собираются», нужно поднять минимум до 140 — тогда
+  достаточно добавить `{"required": ["none"]}`.
+
 ## [1.2.0] — 2026-12-17
 
 ### Добавлено

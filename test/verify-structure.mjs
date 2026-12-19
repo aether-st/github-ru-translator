@@ -140,6 +140,36 @@ for (const [manifestName, manifest] of [['manifest.json', chromeManifest], ['man
   }
 }
 
+/* ------------------------------------------- 3.5 Лимиты магазинов ---------- */
+// Chrome Web Store и addons.mozilla.org отклоняют загрузку, если превысить эти
+// поля. Именно на этом падала загрузка в AMO: «/name must NOT have more than
+// 45 characters». Проверяем оба манифеста, чтобы это не вернулось.
+console.log('\nЛимиты магазинов (Chrome и AMO):');
+const FIELD_LIMITS = { name: 45, short_name: 12, description: 132 };
+for (const [manifestName, manifest] of [['manifest.json', chromeManifest], ['manifest.firefox.json', firefoxManifest]]) {
+  for (const [field, limit] of Object.entries(FIELD_LIMITS)) {
+    const value = String(manifest[field] || '');
+    if (value.length <= limit) ok(`${manifestName}: ${field} — ${value.length} из ${limit}`);
+    else fail(`${manifestName}: ${field} длиннее ${limit} символов (${value.length})`);
+  }
+}
+
+// Декларация сбора данных появилась только в Firefox 140: если её добавить при
+// strict_min_version ниже, линтер Mozilla выдаёт предупреждение о неподдерживаемом
+// ключе. Проверяем, что одно согласовано с другим.
+const gecko = (firefoxManifest.browser_specific_settings || {}).gecko || {};
+const minVersion = parseFloat(String(gecko.strict_min_version || '0'));
+const hasConsent = Boolean(gecko.data_collection_permissions);
+if (!hasConsent) {
+  ok('Объявление о сборе данных не задано: поддерживается с Firefox 140, а минимум — ' + minVersion);
+} else if (minVersion >= 140) {
+  const required = (gecko.data_collection_permissions || {}).required || [];
+  if (required.length === 1 && required[0] === 'none') ok('Объявление о сборе данных: none (Firefox ' + minVersion + '+)');
+  else fail('Расширение ничего не собирает — в required должно быть только "none"');
+} else {
+  fail(`data_collection_permissions требует Firefox 140+, а strict_min_version = ${minVersion}`);
+}
+
 /* ------------------------------------------- 3.5 CSS переключения и подсветки */
 console.log('\nCSS (переключение оригинал/перевод):');
 const css = fs.readFileSync(path.join(root, 'styles.css'), 'utf8');
