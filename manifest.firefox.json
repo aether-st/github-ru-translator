@@ -2,13 +2,18 @@
   "manifest_version": 3,
   "name": "GitHub RU Translator — GitHub по-русски",
   "short_name": "GitHub RU",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "description": "Перевод README, issue и комментариев GitHub на русский встроенным словарём: без сети, моделей и отправки текста наружу.",
   "author": "Aether Studio",
   "browser_specific_settings": {
     "gecko": {
       "id": "gh-ru-translator@local.extension",
-      "strict_min_version": "115.0"
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   },
   "permissions": [

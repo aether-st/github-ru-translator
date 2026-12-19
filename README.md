@@ -9,7 +9,7 @@ pull request'ы и комментарии на русский язык встр�
 [![Тесты](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/aether-st/github-ru-translator/actions/workflows/ci.yml)
 [![Лицензия: MIT](https://img.shields.io/badge/%D0%BB%D0%B8%D1%86%D0%B5%D0%BD%D0%B7%D0%B8%D1%8F-MIT-2ea043.svg)](LICENSE)
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-1f6feb.svg)](manifest.json)
-[![Firefox](https://img.shields.io/badge/Firefox-115%2B-ff7139.svg)](manifest.firefox.json)
+[![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](manifest.firefox.json)
 
 **Язык:** **Русский** · [English](README.en.md)
 
