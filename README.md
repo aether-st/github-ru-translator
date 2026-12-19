@@ -258,6 +258,10 @@ npm run test:unit        # логика словаря и движка (node:vm)
 npm run test:firefox     # background.js в окружении Firefox
 npm run test:structure   # манифесты, CSP, приватность, CSS, id попапа
 npm run test:e2e         # реальный content.js в headless-DOM
+
+# Лимиты магазинов и проверка, которой AMO валидирует загрузку:
+# name ≤ 45, short_name ≤ 12, description ≤ 132 (Chrome и AMO)
+npx --yes addons-linter@10.18.0 dist/firefox
 npm run icons            # перегенерировать иконки
 npm run serve            # ручная проверка: http://127.0.0.1:8777/test/manual-test.html
 ```
