@@ -203,6 +203,12 @@ CI runs the same suite on every push and pull request
 
 ---
 
+## Privacy
+
+The extension collects and transmits **no data**: the dictionary ships inside the
+extension, there are no network requests, accounts or analytics. See
+[PRIVACY.md](PRIVACY.md) for details.
+
 ## License
 
 [MIT](LICENSE) © 2026 Aether Studio
