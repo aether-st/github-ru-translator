@@ -11,6 +11,8 @@ pull request'ы и комментарии на русский язык встр�
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-1f6feb.svg)](manifest.json)
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](manifest.firefox.json)
 
+> Требуется Firefox **140+** (это текущий ESR); для Firefox для Android — **142+**, там нужное поле манифеста появилось позже.
+
 **Язык:** **Русский** · [English](README.en.md)
 
 ---

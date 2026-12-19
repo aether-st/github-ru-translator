@@ -11,6 +11,8 @@ issues, pull requests and comments into Russian using a built-in dictionary:
 [![Manifest V3](https://img.shields.io/badge/Manifest-V3-1f6feb.svg)](manifest.json)
 [![Firefox](https://img.shields.io/badge/Firefox-140%2B-ff7139.svg)](manifest.firefox.json)
 
+> Requires Firefox **140+** (the current ESR); Firefox for Android needs **142+**, where the required manifest field appeared later.
+
 **Language:** [Русский](README.md) · **English**
 
 ---

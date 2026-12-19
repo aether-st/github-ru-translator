@@ -3,6 +3,28 @@
 Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),
 версии — по [Semantic Versioning](https://semver.org/lang/ru/).
 
+## [1.2.3] — 2026-12-19
+
+### Исправлено
+
+- **Убрано последнее предупреждение валидатора AMO.** После 1.2.2 валидация
+  проходила (0 ошибок), но оставалось предупреждение: на **Firefox для Android**
+  поле `data_collection_permissions` поддерживается только с версии 142, а был
+  заявлен общий минимум 140.
+
+  Теперь у платформы свой минимум:
+
+  ```json
+  "browser_specific_settings": {
+    "gecko":         { "strict_min_version": "140.0", ... },
+    "gecko_android": { "strict_min_version": "142.0" }
+  }
+  ```
+
+  Десктоп сохраняет Firefox 140+ (текущий ESR), Android требует 142+, и линтер
+  Mozilla показывает **0 ошибок, 0 предупреждений**. Проверено на
+  `addons-linter` 10.18.0.
+
 ## [1.2.2] — 2026-12-19
 
 ### Исправлено
