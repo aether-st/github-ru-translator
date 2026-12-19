@@ -146,7 +146,50 @@ Permissions and why they are needed:
 - scripting        — inject the translation pass into an already open GitHub tab;
 - host permissions — limited to https://github.com/* and https://gist.github.com/*.
 
+No build step: the package contains source files copied as-is (tools/pack.sh),
+byte-identical to the public repository. No bundler, minifier or template engine.
+
 Version 1.2.3 · Manifest V3 · MIT · source: github.com/aether-st/github-ru-translator
+```
+
+## 10. «Нужно ли отправлять исходный код?» — ответ **Нет**
+
+Вопрос формы перечисляет генераторы кода, минификаторы, сборщики (webpack и
+подобные), шаблонизаторы HTML/CSS и «любые инструменты, берущие код или файлы
+и генерирующие файлы для включения в расширение». Ничего из этого не
+используется — все четыре галочки остаются пустыми, отвечаем **«Нет»**.
+
+**Доказательства (проверено на самой сборке `dist/firefox.zip`):**
+
+| Что проверяли | Результат |
+|---|---|
+| Файлы кода в архиве против исходников в репозитории | **12 из 12 совпадают побайтово** |
+| Сборщики, минификаторы, шаблонизаторы | нет: `dependencies` пусты, в `devDependencies` только `jsdom` для тестов |
+| Признаки минификации | нет: `content.js` — 1148 строк, самая длинная 144 символа; `background.js` — 613 строк / 105; `popup.js` — 486 / 118; `shared/engines.js` — 1206 / 121 |
+| Что делает `tools/pack.sh` | только `cp` файлов как есть и переименование `manifest.firefox.json` → `manifest.json` |
+
+**Единственное, что создаётся скриптами, и как это объяснить, если спросят:**
+
+- `icons/*.png` — сгенерированы скриптом `tools/make-icons.py`, но он **не
+  запускается при сборке**: готовые PNG лежат в репозитории, скрипт там же и
+  открыт;
+- `КАК-УСТАНОВИТЬ.txt` (956 байт) — текстовая инструкция, которую `pack.sh`
+  пишет через `cat`. Это не код.
+
+Ни то, ни другое не мешает рецензенту читать код: он в архиве ровно такой же,
+как в публичном репозитории.
+
+**Готовый ответ, если рецензент всё-таки спросит:**
+
+```text
+No build step is involved. tools/pack.sh only copies source files as-is and
+renames manifest.firefox.json to manifest.json; every code file in the submitted
+package is byte-identical to the public repository
+(github.com/aether-st/github-ru-translator). There is no bundler, minifier,
+transpiler or template engine — dependencies are empty and devDependencies
+contains jsdom for tests only. The only generated assets are the icon PNGs
+(committed to the repository, produced by the public tools/make-icons.py) and a
+plain-text install note written by pack.sh.
 ```
 
 ## 9. Проверка перед отправкой
